@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>動產移交點收</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* 獨立版：即時相機掃條碼，紀錄存在本機瀏覽器 */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121417);--ink:light-dark(#17191c,#e9eaec);--mut:light-dark(#5d646e,#9aa1ab);
+--line:light-dark(#dcdfe4,#2d3238);--soft:light-dark(#f2f4f7,#1b1e23);--card:light-dark(#ffffff,#171a1e);
+--pen:light-dark(#1d4ed8,#93b4ff);--penbg:light-dark(#eef3ff,#18213a);--stamp:light-dark(#c8102e,#ff6b7f);--stampbg:light-dark(#fff0f2,#3a1419)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;padding-bottom:40px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:14px 0 10px;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(26px,7vw,36px);line-height:1.1;margin:0 0 6px}
+.prog{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:end}
+.big{font-size:clamp(36px,10vw,50px);font-weight:700;line-height:1;color:var(--stamp);font-variant-numeric:tabular-nums}
+.big small{font-size:18px;color:var(--mut)}
+.bar{height:12px;background:var(--soft);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--stamp);transition:width .4s}
+.meta,.hint,.printed,.det,.sub{font-size:17px;color:var(--mut)}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+.tab{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:10px 16px;min-height:50px;font-size:18px}
+.tab[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search,.kb input{width:100%;font-size:19px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.search{margin:12px 0 4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;font-size:17px}
+.chip[aria-pressed=true]{border-color:var(--pen);background:var(--penbg);color:var(--pen);font-weight:700}
+.places{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px;margin:14px 0}
+.place{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:14px;display:grid;gap:6px}
+.place h3{margin:0;font-size:24px}.place .bar{height:8px}.place.done{border-color:var(--stamp)}
+.place .subs{font-size:16px;color:var(--mut)}
+h2{font-size:26px;margin:18px 0 4px}
+h4{margin:18px 0 6px;font-size:18px;color:var(--mut);font-weight:500;border-bottom:1px dashed var(--line);padding-bottom:4px}
+.back{border:0;background:none;color:var(--pen);padding:10px 0;min-height:44px;font-size:19px}
+.item{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 14px;margin:8px 0;display:grid;gap:6px}
+.item.done{border-color:var(--stamp);background:linear-gradient(90deg,var(--stampbg),var(--card) 40%)}
+.item.flash{animation:fl 1.6s}
+@keyframes fl{0%,40%{box-shadow:0 0 0 4px var(--stamp)}100%{box-shadow:none}}
+.top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.ref{font-size:16px;font-weight:700;border:1px solid var(--ink);border-radius:4px;padding:1px 8px;white-space:nowrap}
+.name{font-size:22px;font-weight:700}
+.cnt{margin-left:auto;font-size:18px;color:var(--mut);white-space:nowrap}
+.done .cnt{color:var(--stamp);font-weight:700}
+.det b{color:var(--ink);font-weight:500}
+.loc,.mine{font-size:19px}.loc b{font-weight:700}
+.mine{background:var(--soft);border-radius:6px;padding:4px 10px}
+.pen{font-family:"LXGW WenKai TC","Noto Sans TC",serif;color:var(--pen);background:var(--penbg);border-radius:6px;padding:6px 12px;font-size:22px}
+.pen small{font-family:"Noto Sans TC",sans-serif;font-size:15px;opacity:.8;margin-right:6px}
+.units{display:flex;flex-wrap:wrap;gap:6px}
+.u{min-width:64px;min-height:50px;border:1.5px dashed var(--mut);border-radius:8px;background:transparent;font-size:19px;padding:2px 8px}
+.u.on{border:2px solid var(--stamp);color:var(--stamp);background:var(--stampbg);font-weight:700}
+.u.on::before{content:"✓ "}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mini{border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:6px 14px;min-height:44px;font-size:16px}
+.act{display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:56px;border-radius:12px;border:0;background:var(--stamp);color:#fff;font-size:19px;font-weight:700;padding:0 18px}
+.act.alt{background:var(--ink);color:var(--bg)}
+.empty{color:var(--mut);padding:30px 0;text-align:center}
+/* 相機 */
+.cam{position:relative;background:#000;border-radius:14px;overflow:hidden;margin-top:12px;aspect-ratio:4/3;max-height:52vh;width:100%}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam .frame{position:absolute;left:8%;right:8%;top:30%;bottom:30%;border:3px solid rgb(255 255 255/.9);border-radius:10px;box-shadow:0 0 0 999px rgb(0 0 0/.35)}
+.cam .msg{position:absolute;left:0;right:0;bottom:0;padding:10px 14px;background:rgb(0 0 0/.6);color:#fff;font-size:17px}
+.cam .off{position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-align:center;padding:20px;font-size:18px}
+.camctl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.kb{display:flex;gap:8px;margin:6px 0}
+.kb button{border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:0 16px;min-height:52px;font-size:18px}
+.res{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;display:grid;gap:6px;background:var(--card)}
+.res.okk{border:2px solid var(--stamp);background:var(--stampbg)}
+.res .st{font-weight:700;font-size:24px}
+.res .st.ok{color:var(--stamp)}.res .st.warn{color:var(--pen)}
+.raw{font-family:ui-monospace,monospace;font-size:15px;color:var(--mut);overflow-wrap:anywhere}
+.note{font-size:16px;color:var(--mut);background:var(--soft);border-radius:8px;padding:8px 12px;margin:12px 0}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:3px solid var(--stamp);border-radius:16px 16px 0 0;box-shadow:0 -10px 40px rgb(0 0 0/.25);max-height:85vh;overflow:auto;transform:translateY(110%);transition:transform .25s}
+.sheet.open{transform:none}
+.sheet .wrap{padding-top:14px;padding-bottom:24px}
+.sheet .x{float:right;border:0;background:var(--soft);border-radius:999px;width:44px;height:44px;font-size:22px}
+body.locked>header,body.locked>nav,body.locked>section,body.locked>main{display:none!important}
+#lock{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:var(--bg,Canvas);z-index:50}
+#lock[hidden],[hidden]{display:none!important}
+.lockbox{max-width:440px;width:100%}
+.lockbox form{display:grid;gap:12px;margin-top:12px}
+.lockbox input{font-size:20px;padding:14px;border-radius:12px;border:2px solid currentColor;background:transparent;color:inherit}
+.sync{font-size:16px;margin-top:8px;padding:4px 10px;border-radius:8px;background:light-dark(#e9f7ee,#13291c);color:light-dark(#11663a,#7ddc9f);display:inline-block}
+.sync.wait{background:light-dark(#fff6dd,#33290f);color:light-dark(#8a5a00,#f0c560)}
+.sync.bad{background:var(--stampbg);color:var(--stamp);font-weight:700}
+/* ---------- 大字、高對比 ---------- */
+:root{--mut:light-dark(#3b4048,#c9ced5);--line:light-dark(#aeb4bd,#454b54);--ok:light-dark(#0b6b35,#3ddc84);--okbg:light-dark(#e3f5ea,#0f2a1b)}
+body{font-size:20px}
+.res .st{font-size:28px}
+.res.okk{border:3px solid var(--ok);background:var(--okbg)}
+.res.okk .st{background:var(--ok);color:light-dark(#fff,#062312);border-radius:10px;padding:12px 16px;font-size:32px}
+.act.ok{background:var(--ok);color:light-dark(#fff,#062312)}
+.act.ghost{background:var(--soft);color:var(--ink);border:2px solid var(--line)}
+@media (max-width:760px){
+  body{font-size:22px;line-height:1.6}
+  .meta,.hint,.printed,.det,.sub,.note,.place .subs,.raw{font-size:19px}
+  .tab{font-size:21px;min-height:56px;padding:10px 18px}
+  .mini{font-size:19px;min-height:50px;padding:8px 16px}
+  .chip{font-size:20px;min-height:50px;padding:8px 16px}
+  .act{font-size:22px;min-height:62px}
+  .u{min-height:54px;min-width:72px;font-size:22px}
+  .name{font-size:26px}.loc,.mine{font-size:22px}.ref{font-size:18px}
+  .pen{font-size:24px}
+  .search,.kb input{font-size:22px;padding:16px}
+  .kb button{font-size:21px;min-height:58px}
+  .cam .msg{font-size:21px}.cam .off{font-size:21px}
+  .sync{font-size:19px}
+  h2{font-size:29px}.place h3{font-size:27px}
+  .back{font-size:22px;min-height:50px}
+  .sheet .x{width:52px;height:52px}
+}
+/* ---------- 尋寶模式 ---------- */
+.hall{margin:12px 0 4px}
+.hlab{font-weight:800;margin-right:6px}
+.hroom{border:2px solid var(--ink);border-radius:14px;padding:10px 14px;margin:10px 0;display:grid;gap:6px}
+.hroom b{font-size:clamp(24px,6.5vw,30px)}
+.hcard{border:3px solid var(--pen);border-radius:18px;padding:16px;display:grid;gap:12px;background:var(--card);margin:10px 0}
+.hcard.done{border-color:var(--ok)}
+.hic{font-size:46px;line-height:1}
+.hname{font-size:clamp(30px,8.5vw,40px);font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.hcode{font-size:clamp(22px,6vw,26px);font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.hloc{font-size:clamp(24px,6.5vw,28px);font-weight:800}
+.hloc span{color:var(--stamp);font-size:21px}
+.hhint{font-size:21px;background:var(--penbg);border-left:6px solid var(--pen);border-radius:8px;padding:10px 14px}
+.hhint b{display:block;color:var(--pen);font-size:18px}
+.hbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hbtns .act:first-child{grid-column:1/-1}
+.hmore{margin:10px 0;border:1px solid var(--line);border-radius:12px;padding:4px 14px}
+.hmore summary{min-height:52px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.hsk{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px dashed var(--line)}
+body.huntmode .cam{max-height:44vh}
+/* 相機：對準框、點按對焦、定格 */
+.cam .frame{left:5%;right:5%;top:50%;bottom:auto;margin:0 auto;transform:translateY(-50%);aspect-ratio:1.45;max-height:84%}
+.cam .frame span{position:absolute;left:0;right:0;top:-34px;text-align:center;color:#fff;font-size:17px;font-weight:700;text-shadow:0 1px 3px #000}
+.cam .frozen{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam .focus{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border:3px solid #ffd60a;border-radius:10px;pointer-events:none;animation:fc .9s ease-out forwards}
+@keyframes fc{from{transform:scale(1.5);opacity:1}to{transform:scale(1);opacity:0}}
+.cam .caminfo{position:absolute;right:8px;top:8px;font-size:13px;color:#fff;background:rgb(0 0 0/.45);border-radius:6px;padding:2px 8px}
+.cam .caminfo:empty{display:none}
+#bTorch[aria-pressed=true]{background:#ffd60a;color:#111;border-color:#ffd60a}
+/* 相機開關（省電） */
+.camtgl{flex:1 1 100%;min-height:64px;font-size:22px;font-weight:800;border-radius:14px;border:3px solid #555;background:#e9e9e9;color:#222;cursor:pointer}
+.camtgl[aria-pressed=true]{background:#1f8a4c;border-color:#1f8a4c;color:#fff}
+/* 手機：相機幾乎滿寬、約 6 成螢幕高（尋寶模式 5 成，留位置給提示卡） */
+@media (max-width:760px){
+  .cam{width:calc(100% + 2*max(4vw,16px) - 12px);margin-left:calc(6px - max(4vw,16px));aspect-ratio:auto;height:60vh;height:60svh;max-height:none;border-radius:10px}
+  body.huntmode .cam{height:50vh;height:50svh;max-height:none}
+  .cam .frame span{font-size:19px}
+}
+.cam.isoff{aspect-ratio:auto;height:150px!important;max-height:none}
+.cam .off{cursor:pointer;line-height:1.5}
+.cam .off .tap{display:inline-block;margin-top:6px;padding:6px 14px;border-radius:10px;background:#ffd60a;color:#111;font-weight:800}
+.cam .off .why{font-size:.8em;opacity:.85}
+.cam.isoff .msg{display:none}
+/* 相機框上的掃描提示 */
+.cam .toast{position:absolute;left:50%;top:12px;z-index:5;transform:translate(-50%,-8px);max-width:92%;padding:10px 20px;border-radius:999px;font-size:20px;font-weight:800;line-height:1.25;text-align:center;box-shadow:0 4px 16px rgb(0 0 0/.45);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;overflow-wrap:anywhere}
+.cam .toast.show{opacity:1;transform:translate(-50%,0)}
+.cam .toast.ok{background:#1f8a4c;color:#fff}
+.cam .toast.info{background:#2f6fd6;color:#fff}
+.cam .toast.warn{background:#ffb020;color:#1a1200}
+.cam.isoff .toast{top:8px}
+/* 鏡頭選擇 */
+.lens{display:inline-flex;align-items:center;gap:0;border:2px solid var(--line);border-radius:12px;overflow:hidden;min-height:48px}
+.lens span{padding:0 10px;font-size:17px;color:var(--mut);font-weight:700}
+.lens button{border:0;border-left:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:18px;min-height:48px;padding:0 14px;cursor:pointer}
+.lens button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:800}
+.cam .caminfo{max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 房間找齊的小慶祝 */
+.party{position:fixed;inset:0;pointer-events:none;z-index:60;display:grid;place-items:center;overflow:hidden}
+.party .pbox{background:var(--ok);color:light-dark(#fff,#062312);font-size:26px;font-weight:800;padding:18px 26px;border-radius:18px;box-shadow:0 10px 40px rgb(0 0 0/.3);text-align:center;animation:pop .35s ease-out;max-width:88vw}
+.party .pbox b{display:block;font-size:30px}
+.party i{position:absolute;top:-16px;left:var(--x);width:10px;height:16px;border-radius:3px;background:hsl(calc(var(--h)*1deg) 85% 55%);animation:fall 2.2s var(--d) ease-in forwards}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.3}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>動產移交點收</h1>
+  <div class="prog">
+    <div class="big" id="pct">0<small>%</small></div>
+    <div><div class="meta" id="pm"></div><div class="bar"><i id="pbar" style="width:0"></i></div></div>
+  </div>
+  <div class="sync" id="sync">連線中…</div>
+</header>
+<nav class="tabs wrap" id="tabs">
+  <button class="tab" data-h="scan">掃描</button>
+  <button class="tab" data-h="hunt">🧭 尋寶</button>
+  <button class="tab" data-h="places">依場所</button>
+  <button class="tab" data-h="todo">未找到</button>
+  <button class="tab" data-h="notes">主任註記</button>
+  <button class="tab" data-h="all">全部清單</button>
+  <button class="tab" data-h="export">匯出／備份</button>
+</nav>
+<section class="wrap" id="scanv">
+  <div id="hunt"></div>
+  <div class="cam" id="cam">
+    <video id="vid" playsinline muted autoplay></video>
+    <canvas class="frozen" id="frozen" hidden></canvas>
+    <div class="frame" id="frame" hidden><span>標籤放滿這個框</span></div>
+    <div class="focus" id="focus" hidden></div>
+    <div class="caminfo" id="caminfo"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <div class="off" id="camoff" role="button" tabindex="0">📷 相機已關閉（省電）</div>
+    <div class="msg" id="cmsg">對準標籤…</div>
+  </div>
+  <div class="camctl">
+    <button class="camtgl" id="bCam" aria-pressed="false">📷 相機：關</button>
+    <button class="act ok" id="bFreeze" hidden>⏸ 定格辨識</button>
+    <button class="mini" id="bTorch" hidden>🔦 手電筒</button>
+    <div class="lens" id="lens" role="group" aria-label="鏡頭"><span>鏡頭</span><button data-lens="auto" aria-pressed="true">自動</button><button data-lens="macro" aria-pressed="false">微距</button><button data-lens="normal" aria-pressed="false">一般</button></div>
+    <button class="act alt" id="bPhoto">拍照辨識（備用）</button>
+    <button class="mini" id="bMute" aria-pressed="false"></button>
+    <input type="file" id="fPhoto" accept="image/*" capture="environment" hidden>
+  </div>
+  <form class="kb" id="kb"><input id="kin" placeholder="手動輸入財產編號" autocomplete="off" enterkeyhint="go"><button>點收</button></form>
+  <div id="last"></div>
+</section>
+<main class="wrap" id="main"></main>
+<section class="sheet" id="sheet"><div class="wrap"><button class="x" id="sx" aria-label="關閉">×</button><div id="sbody"></div></div></section>
+<canvas id="cv" hidden></canvas>
+<script>
+/* ★ 雲端同步設定：貼上 Google Apps Script 網頁應用程式網址（結尾 /exec） */
+const SYNC_URL = 'https://script.google.com/macros/s/AKfycbxF01nL8ow1Fk7zUH3IV4VMg2divmlP60lMKXBIl_0Nn9flHT-qj9BeKGrVyrVdSa0F/exec';
+</script>
+<div id="lock" hidden><div class="lockbox">
+  <h2>請輸入通行密碼</h2>
+  <p class="hint">清冊資料只存在雲端，輸入一次後這台裝置會記住。</p>
+  <form id="lockf"><input id="lockin" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="通行密碼"><button class="act">進入</button></form>
+  <p class="hint" id="lockmsg"></p>
+</div></div>
+<script>
+/* 啟動：先驗證通行密碼、向雲端讀清冊，再執行主程式。公開網頁不含清冊資料。 */
+const PASS_LS='tc-pass',ITEMS_LS='tc-items-v1';
+window.__api=async function(body){
+  const r=await fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,key:localStorage.getItem(PASS_LS)||''})});
+  const j=await r.json();
+  if(j&&j.status===403){const e=new Error('forbidden');e.forbidden=true;throw e}
+  return j;
+};
+window.__forget=function(){['tc-pass','tc-items-v1','tc-handover-v2','tc-handover-v1'].forEach(k=>localStorage.removeItem(k));location.reload()};
+function showLock(msg){document.body.classList.add('locked');const L=document.getElementById('lock');L.hidden=false;document.getElementById('lockmsg').textContent=msg||'';setTimeout(()=>document.getElementById('lockin').focus(),50)}
+let booted=false,booting=false;
+document.getElementById('lockf').onsubmit=e=>{e.preventDefault();if(booting)return;const v=document.getElementById('lockin').value.trim();if(!v)return;localStorage.setItem(PASS_LS,v);boot()};
+async function boot(){
+  if(booted||booting)return;
+  if(!SYNC_URL){showLock('尚未設定雲端網址');return}
+  const k=localStorage.getItem(PASS_LS);
+  if(!k){showLock();return}
+  booting=true;const btn=document.querySelector('#lockf button');btn.disabled=true;document.getElementById('lockmsg').textContent='驗證中…';
+  let items=null;
+  try{const j=await __api({action:'items'});if(!j.ok||!Array.isArray(j.items)||!j.items.length)throw new Error('empty');items=j.items;try{localStorage.setItem(ITEMS_LS,JSON.stringify(items))}catch(e){}}
+  catch(e){
+    booting=false;btn.disabled=false;
+    if(e.forbidden){if(localStorage.getItem(PASS_LS)===k)localStorage.removeItem(PASS_LS);localStorage.removeItem(ITEMS_LS);showLock('通行密碼不正確，請再輸入一次');document.getElementById('lockin').select();return}
+    try{items=JSON.parse(localStorage.getItem(ITEMS_LS)||'null')}catch(_){}
+    if(!items){showLock('連不上雲端，請確認網路後再按「進入」');return}
+  }
+  booting=false;booted=true;window.RAW=items;
+  document.getElementById('lock').hidden=true;document.body.classList.remove('locked');
+  const s=document.createElement('script');s.textContent=document.getElementById('app').textContent;document.body.appendChild(s);
+}
+boot();
+</script>
+<script type="text/x-app" id="app">
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).toUpperCase().replace(/[^0-9A-Z]/g,'');
+const tagOf=m=>!m?'':/報廢/.test(m)?'報廢':/主任/.test(m)?'移／轉主任':/^轉/.test(m)?'轉':/書本/.test(m)?'書本':/多功能/.test(m)?'多功能三':/家/.test(m)?'家政':'其他';
+const IT=RAW.map(r=>{const [page,no,code,s,e,name,brand,model,acct,life,qty,unit,price,total,date,loc,remark,mark,grp,hint,ic,hk]=r;const nums=[];for(let n=s;n<=e;n++)nums.push(n);return {page,no,code,s,e,name,brand,model,qty,unit,total,date,loc,remark,mark,nums,grp:grp||loc,hint:hint||'',ic:ic||'',hk:+hk||0,tag:tagOf(mark),cn:norm(code),hay:(name+' '+brand+' '+model+' '+code+' '+loc+' '+mark+' '+remark+' '+nums.join(' ')).toLowerCase()}});
+const BYNO=new Map(IT.map(i=>[i.no,i]));
+const TOTAL=IT.reduce((a,i)=>a+i.qty,0);
+const key=(no,n)=>'u'+no+'_'+n;
+/* 註記指向家政或主任＝要移轉出去；註記同時寫到「教學」（分屬）的不算 */
+IT.forEach(i=>{i.tr=!!i.mark&&/家|主任/.test(i.mark)&&!/教學/.test(i.mark)});
+const TRN=IT.filter(i=>i.tr).length;
+let hideTr=localStorage.getItem('tc-hidetr')==='1';
+const VIS=()=>hideTr?IT.filter(i=>!i.tr):IT;
+const visTotal=()=>VIS().reduce((a,i)=>a+i.qty,0);
+const visFound=()=>VIS().reduce((a,i)=>a+cntItem(i),0);
+const trChip=()=>`<div class="chips"><button class="chip" aria-pressed="${hideTr}" data-hidetr="1">${hideTr?'✓ 已隱藏':'隱藏'}要移轉家政／主任的 ${TRN} 項</button></div>`;
+/* ---------- 紀錄與雲端同步 ----------
+   recs：每個分號／備註一筆（含取消打勾），雲端試算表是正本，localStorage 只當快取。
+   queue：還沒成功上傳的紀錄，斷線時留著，之後自動補傳。 */
+const LS='tc-handover-v2';
+let recs=new Map(),queue=new Map(),found=new Map(),notes=new Map(),view={h:'scan',q:'',f:'',tag:''},dev='';
+try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o){recs=new Map(o.r);queue=new Map(o.q);dev=o.d||''}}catch(e){}
+if(!dev){const ua=navigator.userAgent;dev=(/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Android/.test(ua)?'Android':/Windows/.test(ua)?'PC':/Mac/.test(ua)?'Mac':'裝置')+'-'+Math.random().toString(36).slice(2,6)}
+try{const o=JSON.parse(localStorage.getItem('tc-handover-v1')||'null');if(o){
+  for(const [k,v] of o.f||[])if(!recs.has(k)){const r={key:k,type:'unit',no:v.no,n:v.n,ticked:true,t:v.t||Date.now(),device:dev,how:v.how||'',raw:v.raw||''};recs.set(k,r);queue.set(k,r)}
+  for(const [no,v] of o.n||[]){const k='n'+no;if(!recs.has(k)){const r={key:k,type:'note',no:+no,ticked:false,t:Date.now(),device:dev,actual:v.actual||'',note:v.note||''};recs.set(k,r);queue.set(k,r)}}
+  localStorage.removeItem('tc-handover-v1')}}catch(e){}
+function rebuild(){found=new Map();notes=new Map();for(const r of recs.values()){if(r.type==='note'){if(r.actual||r.note)notes.set(r.no,{actual:r.actual||'',note:r.note||''})}else if(r.ticked)found.set(r.key,r)}}
+function save(){try{localStorage.setItem(LS,JSON.stringify({r:[...recs],q:[...queue],d:dev}))}catch(e){}}
+function alertBox(t){$('#last').insertAdjacentHTML('afterbegin',`<div class="res"><div class="st warn">${esc(t)}</div></div>`)}
+function cntItem(i){let c=0;for(const n of i.nums)if(found.has(key(i.no,n)))c++;return c}
+function upsert(r){r.t=Date.now();r.device=dev;recs.set(r.key,r);queue.set(r.key,r);rebuild();save();syncUI();flush()}
+function mark(no,n,how,raw){const k=key(no,n);if(found.has(k))return false;upsert({key:k,type:'unit',no,n,ticked:true,how,raw:raw||''});return true}
+function unmark(no,n){const k=key(no,n);upsert({...(recs.get(k)||{key:k,type:'unit',no,n}),ticked:false})}
+function setNote(no,o){upsert({key:'n'+no,type:'note',no,ticked:false,actual:o.actual,note:o.note})}
+let lastSync=0,online=true,inflight=false;
+async function flush(){
+  if(!SYNC_URL||inflight||!queue.size)return;inflight=true;const batch=[...queue.values()];
+  try{const j=await __api({action:'upsert',records:batch});if(!j.ok)throw 0;
+    for(const b of batch){const q=queue.get(b.key);if(q&&q.t===b.t)queue.delete(b.key)}online=true;lastSync=Date.now();save()}
+  catch(e){online=false;if(e&&e.forbidden)denied()}finally{inflight=false;syncUI()}
+}
+async function poll(){
+  if(!SYNC_URL||document.hidden)return;
+  await flush();
+  try{const j=await __api({action:'records'});if(!j.ok)throw 0;
+    let ch=false;
+    for(const s of j.records){if(!s.key)continue;const q=queue.get(s.key);if(q&&q.t>s.t)continue;const l=recs.get(s.key);if(!l||s.t>l.t||(s.t===l.t&&!!s.ticked!==!!l.ticked)){recs.set(s.key,s);ch=true}}
+    online=true;lastSync=Date.now();
+    if(ch){rebuild();save();if(!document.querySelector('.sheet.open')&&document.activeElement?.id!=='q')render();else header()}
+  }catch(e){online=false;if(e&&e.forbidden)denied()}
+  syncUI();
+}
+/* 密碼被改掉：保留待上傳紀錄，只清掉密碼與清冊快取，回到輸入畫面 */
+function denied(){localStorage.removeItem('tc-pass');localStorage.removeItem('tc-items-v1');location.reload()}
+function syncUI(){const el=$('#sync');if(!el)return;const n=queue.size;
+  if(!SYNC_URL){el.textContent='尚未設定雲端同步網址：紀錄暫存在這台裝置';el.className='sync bad';return}
+  el.textContent=!online?`離線中：${n} 筆待上傳，連線後自動補傳`:n?`上傳中：${n} 筆`:`已同步到雲端 ${lastSync?new Date(lastSync).toLocaleTimeString('zh-TW'):''}・${dev}`;
+  el.className='sync'+(!online?' bad':n?' wait':'')}
+rebuild();
+
+function header(){const V=VIS(),T=visTotal(),f=visFound(),done=V.filter(i=>cntItem(i)===i.qty).length,p=Math.floor(f/T*1000)/10;$('#pct').innerHTML=esc(p)+'<small>%</small>';$('#pbar').style.width=p+'%';$('#pm').textContent=`已找到 ${f} / ${T} 件・完成 ${done} / ${V.length} 項${hideTr?'（不含移轉 '+TRN+' 項）':''}`}
+function itemHTML(i){
+  const c=cntItem(i),nt=notes.get(i.no)||{};
+  const units=i.nums.map(n=>`<button class="u${found.has(key(i.no,n))?' on':''}" data-u="${i.no}_${n}">${n}</button>`).join('');
+  return `<article class="item${c===i.qty?' done':''}" id="it${i.no}">
+  <div class="top"><span class="ref">P.${i.page}・第${i.no}項</span><span class="name">${esc(i.name)}</span><span class="cnt">${c}/${i.qty} ${esc(i.unit)}</span></div>
+  <div class="loc">存置地點：<b>${esc(i.loc)}</b>${nt.actual?`　<span style="color:var(--stamp)">實際：${esc(nt.actual)}</span>`:''}</div>
+  <div class="det"><b>${esc(i.code)}</b>　分號 ${i.s===i.e?i.s:i.s+'～'+i.e}${i.brand?'・'+esc(i.brand):''}${i.model?'・'+esc(i.model):''}・${esc(i.date)}</div>
+  ${i.mark?`<div class="pen"><small>主任註記</small>${esc(i.mark)}</div>`:''}
+  ${i.remark?`<div class="printed">清冊備註：${esc(i.remark)}</div>`:''}
+  ${nt.note?`<div class="mine">我的備註：${esc(nt.note)}</div>`:''}
+  <div class="units">${units}</div>
+  <div class="row">${i.qty>3&&c<i.qty?`<button class="mini" data-all="${i.no}">全部打勾</button>`:''}<button class="mini" data-note="${i.no}">備註／實際位置</button></div></article>`;
+}
+function listHTML(arr,by){
+  if(!arr.length)return '<p class="empty">沒有符合的項目</p>';
+  if(!by)return arr.map(itemHTML).join('');
+  const m=new Map();arr.forEach(i=>{if(!m.has(i[by]))m.set(i[by],[]);m.get(i[by]).push(i)});
+  return [...m].map(([k,a])=>`<h4>${esc(k)}（${a.reduce((s,i)=>s+cntItem(i),0)}/${a.reduce((s,i)=>s+i.qty,0)}）</h4>`+a.map(itemHTML).join('')).join('');
+}
+function filt(arr){const q=view.q.trim().toLowerCase();return arr.filter(i=>(!q||q.split(/\s+/).every(w=>i.hay.includes(w)))&&(!view.tag||i.tag===view.tag))}
+const searchBox=()=>`<input class="search" id="q" type="search" placeholder="搜尋名稱、編號、分號、廠牌、地點" value="${esc(view.q)}">`;
+function unkHTML(){const a=unkList();if(!a.length)return '<p class="hint">目前沒有。</p>';
+  return `<div class="unk">${a.map(e=>`<div class="res"><div><b style="font-family:ui-monospace,monospace">${esc(e.c)}</b>　<span class="ref">${e.p?'財產編號':'其他條碼'}・${e.n} 次</span></div><div class="hint">最後一次 ${new Date(e.t).toLocaleString('zh-TW')}・${esc(e.how||'')}</div></div>`).join('')}</div><div class="row"><button class="mini" id="ucopy">複製這份紀錄</button><button class="mini" id="uclear">清除紀錄</button></div>`}
+function render(){  header();
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-current',String(t.dataset.h===view.h||(view.h.startsWith('p-')&&t.dataset.h==='places'))));
+  const camView=view.h==='scan'||view.h==='hunt';
+  $('#scanv').hidden=!camView;document.body.classList.toggle('huntmode',view.h==='hunt');
+  renderHunt();
+  const M=$('#main');let h='';
+  if(camView){h=''}
+  else if(view.h==='places'){
+    const V=VIS();const gs=[...new Set(V.map(i=>i.grp))].map(g=>{const a=V.filter(i=>i.grp===g);const t=a.reduce((s,i)=>s+i.qty,0),f=a.reduce((s,i)=>s+cntItem(i),0);return {g,a,t,f,subs:[...new Set(a.map(i=>i.loc))]}}).sort((x,y)=>y.t-x.t);
+    h=searchBox()+trChip()+(view.q?listHTML(filt(V),'loc'):`<div class="places">${gs.map(x=>`<button class="place${x.f===x.t?' done':''}" data-p="${IT.indexOf(x.a[0])}"><h3>${esc(x.g)}</h3><div class="meta">${x.f} / ${x.t} 件・${x.a.length} 項${x.t-x.f?`・<b style="color:var(--stamp)">剩 ${x.t-x.f}</b>`:'・完成'}</div><div class="bar"><i style="width:${x.f/x.t*100}%"></i></div><div class="subs">${x.subs.map(esc).join('、')}</div></button>`).join('')}</div>`);
+  }else if(view.h.startsWith('p-')){
+    const g=IT[+view.h.slice(2)]?.grp;const a=VIS().filter(i=>i.grp===g);const only=view.f==='todo';
+    h=`<button class="back" data-go="places">← 所有場所</button><h2>${esc(g)}</h2>${trChip()}<div class="chips"><button class="chip" aria-pressed="${!only}" data-f="">全部 ${a.length} 項</button><button class="chip" aria-pressed="${only}" data-f="todo">只看未找到</button></div>`+listHTML(a.filter(i=>!only||cntItem(i)<i.qty),'loc');
+  }else if(view.h==='todo'){
+    const a=filt(VIS().filter(i=>cntItem(i)<i.qty));
+    h=searchBox()+trChip()+`<p class="meta">尚有 ${a.length} 項未完成，依場所排列</p>`+listHTML(a.sort((x,y)=>x.grp.localeCompare(y.grp,'zh-Hant')||x.no-y.no),'grp');
+  }else if(view.h==='notes'){
+    const tags=[...new Set(IT.filter(i=>i.mark).map(i=>i.tag))];
+    h=`<p class="meta" style="margin-top:12px">主任在清冊備註欄用藍筆標記的項目，共 ${IT.filter(i=>i.mark).length} 項。</p><div class="chips"><button class="chip" aria-pressed="${!view.tag}" data-t="">全部</button>${tags.map(t=>`<button class="chip" aria-pressed="${view.tag===t}" data-t="${esc(t)}">${esc(t)} ${IT.filter(i=>i.tag===t).length}</button>`).join('')}</div>`+listHTML(filt(IT.filter(i=>i.mark)),'grp');
+  }else if(view.h==='all'){
+    h=searchBox()+trChip()+'<p class="meta">依清冊頁次順序</p>'+listHTML(filt(VIS()),null);
+  }else if(view.h==='export'){
+    h=`<h2>匯出／備份</h2><div class="note">每次打勾都會立刻存到雲端（Google 試算表），手機、辦公室電腦打開這個網頁都看到同一份進度，每 5 秒自動更新。沒網路時會先記在這台裝置，連上網路後自動補傳。下面的檔案只是額外備份。</div>
+    <div class="row"><button class="act" data-csv="todo">下載未找到清單 CSV</button><button class="act alt" data-csv="all">下載完整結果 CSV</button></div>
+    <div class="row" style="margin-top:10px"><button class="mini" data-copy="todo">複製未找到清單文字</button><button class="mini" data-copy="all">複製已找到清單文字</button></div>
+    <h2>備份</h2><div class="row"><button class="mini" data-bk="1">下載備份檔 (.json)</button><button class="mini" data-imp="1">匯入備份檔</button><input type="file" id="fImp" accept=".json,application/json" hidden></div>
+    <p class="hint" id="exmsg"></p>
+    <h2>通行密碼</h2><div class="note">借用別人的裝置、或這台裝置不再使用時，按下面按鈕：會清掉這台裝置記住的通行密碼和清冊快取，下次開啟要重新輸入。雲端紀錄不受影響。</div>
+    <div class="row"><button class="mini" data-forget="1">忘記通行密碼（登出這台裝置）</button></div>
+    <h2>掃到但不在清冊的編號</h2><div class="note">只記在這台裝置，掃描時不會跳出卡片。「其他條碼」是不符合財產編號格式、掃描時直接略過的條碼。</div>`+unkHTML()+`<h2>最近點收</h2>`+[...found.values()].sort((a,b)=>b.t-a.t).slice(0,40).map(v=>{const i=BYNO.get(v.no);return i?`<div class="res"><div><b>${esc(i.name)}</b> #${v.n}　<span class="ref">P.${i.page}・第${i.no}項</span></div><div class="hint">${new Date(v.t).toLocaleString('zh-TW')}・${esc(v.how)}　<button class="mini" data-un="${v.no}_${v.n}">取消</button></div></div>`:''}).join('');
+  }
+  M.innerHTML=h;
+  const q=$('#q');if(q)q.oninput=()=>{view.q=q.value;const p=q.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
+  const fi=$('#fImp');if(fi)fi.onchange=importBk;
+  const uc=$('#ucopy');if(uc)uc.onclick=async()=>{const s=unkList().map(e=>[e.c,e.p?'財產編號':'其他條碼',e.n,new Date(e.t).toLocaleString('zh-TW'),e.how].join('\t')).join('\n');try{await navigator.clipboard.writeText(s);$('#exmsg').textContent='已複製 '+unkList().length+' 筆'}catch(x){$('#exmsg').textContent='無法複製'}};
+  const ux=$('#uclear');if(ux)ux.onclick=()=>{localStorage.removeItem(UNK_LS);render()};
+  camSync();
+}
+function go(h){view.h=h;view.f='';if(location.hash!=='#'+h)history.replaceState(null,'','#'+h);render();scrollTo(0,0)}
+addEventListener('hashchange',()=>{const h=location.hash.slice(1)||'scan';if(h!==view.h){view.h=h;render()}});
+$('#tabs').onclick=e=>{const b=e.target.closest('.tab');if(b){view.tag='';view.q='';go(b.dataset.h)}};
+function onClick(e){
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.p)go('p-'+d.p);else if(d.go)go(d.go);
+  else if(d.f!==undefined){view.f=d.f;render()}
+  else if(d.t!==undefined){view.tag=d.t;render()}
+  else if(d.hidetr){hideTr=!hideTr;localStorage.setItem('tc-hidetr',hideTr?'1':'0');render()}
+  else if(d.u){const [no,n]=d.u.split('_').map(Number);if(found.has(key(no,n)))unmark(no,n);else if(mark(no,n,'手動'))roomCheck(BYNO.get(no));render();$('#it'+no)?.scrollIntoView({block:'nearest'})}
+  else if(d.hu){const [no,n]=d.hu.split('_').map(Number);const i=BYNO.get(no);if(mark(no,n,'尋寶手動')){reward();roomCheck(i)}hunt.room=i.loc;hsave();render()}
+  else if(d.hnext){passed.add(hunt.cur);hunt.cur=0;hsave();render();$('#hunt').scrollIntoView({block:'start'})}
+  else if(d.hskip){const no=+d.hskip;if(!hunt.skip.includes(no))hunt.skip.push(no);hunt.cur=0;hsave();render();$('#hunt').scrollIntoView({block:'start'})}
+  else if(d.hroom){hunt.room=d.hroom;hunt.cur=0;passed.clear();hsave();render();$('#hunt').scrollIntoView({block:'start'})}
+  else if(d.hunskip){const no=+d.hunskip;hunt.skip=hunt.skip.filter(x=>x!==no);hunt.cur=no;hunt.room=BYNO.get(no).loc;passed.delete(no);hsave();render();$('#hunt').scrollIntoView({block:'start'})}
+  else if(d.hunskipall){hunt.skip=[];hunt.cur=0;passed.clear();hsave();render()}
+  else if(d.un){const [no,n]=d.un.split('_').map(Number);unmark(no,n);render()}
+  else if(d.all){const i=BYNO.get(+d.all);i.nums.forEach(n=>mark(i.no,n,'手動'));render()}
+  else if(d.note)openNote(+d.note);
+  else if(d.csv)dlCSV(d.csv);else if(d.copy)copyList(d.copy);
+  else if(d.bk)dlFile('點收備份-'+new Date().toLocaleDateString('zh-TW').replace(/\//g,'')+'.json',JSON.stringify({v:2,r:[...recs]}),'application/json');
+  else if(d.imp)$('#fImp').click();
+  else if(d.forget){if(queue.size&&!confirm(`還有 ${queue.size} 筆沒上傳到雲端，登出會遺失。確定要登出？`))return;__forget()}
+  else if(d.sundo){const [no,n]=d.sundo.split('_').map(Number);unmark(no,n);const r=b.closest('.res');r.classList.remove('okk');r.querySelector('.st').textContent='已復原（未點收）';b.remove();header()}
+  else if(d.sgo){const i=BYNO.get(+d.sgo);sheet.classList.remove('open');go('p-'+IT.indexOf(IT.find(x=>x.grp===i.grp)));setTimeout(()=>{const el=$('#it'+i.no);if(el){el.scrollIntoView({block:'center'});el.classList.add('flash')}},60)}
+  else if(d.pick){const [no,n]=d.pick.split('_').map(Number);showResult(BYNO.get(no).code+'-'+n,'掃描')}
+  else if(d.sq){view.q=d.sq;go('all')}
+}
+$('#main').onclick=onClick;$('#last').onclick=onClick;$('#hunt').onclick=onClick;
+
+/* ---------- 尋寶模式：一次給一個目標，同一間先找完，再換剩最多的房間 ---------- */
+const HS='tc-hunt';let hunt={room:'',cur:0,skip:[]};
+try{Object.assign(hunt,JSON.parse(localStorage.getItem(HS)||'{}'))}catch(e){}
+const passed=new Set();/* 按「下一個」先跳過的（這次開啟有效） */
+function hsave(){try{localStorage.setItem(HS,JSON.stringify(hunt))}catch(e){}}
+const left=i=>i.qty-cntItem(i);
+/* 「去哪找」提示由試算表 items 的「尋找提示、圖示、類別序」欄提供（依品名推測）；
+   沒有提示時才用下面幾條通用規則。 */
+const HINTS=[[/桌/,'🪑','沿牆或排成一列；蹲下看桌面下緣或桌腳內側。'],[/椅/,'💺','跟桌子放在一起；標籤在椅背後面或座墊下方。'],[/櫃|架/,'🗄️','沿牆擺放；標籤在側板或門內側。'],[/投影/,'📽️','抬頭看天花板上的支架或白板上方；標籤在機身側面或底部。'],[/電腦/,'🖥️','桌子下方或講桌內；標籤在機殼側面或背面。']];
+function hintOf(i){if(i.hint)return {k:i.hk,ic:i.ic||'🔎',t:i.hint};for(let k=0;k<HINTS.length;k++)if(HINTS[k][0].test(i.name))return {k:50+k,ic:HINTS[k][1],t:HINTS[k][2]};return {k:99,ic:'🔎',t:'先沿牆邊和櫃子找；標籤多貼在側面或背面。'}}
+function rooms(){const m=new Map();for(const i of VIS()){let r=m.get(i.loc);if(!r)m.set(i.loc,r={loc:i.loc,grp:i.grp,t:0,f:0});r.t+=i.qty;r.f+=cntItem(i)}return m}
+function pickNext(){
+  const skip=new Set(hunt.skip);const cand=VIS().filter(i=>left(i)>0&&!skip.has(i.no));
+  if(!cand.length)return null;
+  let c=cand.filter(i=>!passed.has(i.no));if(!c.length){passed.clear();c=cand}
+  let room=hunt.room&&c.some(i=>i.loc===hunt.room)?hunt.room:null;
+  if(!room){/* 剩最多件的房間；一樣多時優先同一棟 */
+    const R=rooms(),grp=R.get(hunt.room)?.grp,cnt=new Map();
+    c.forEach(i=>cnt.set(i.loc,(cnt.get(i.loc)||0)+left(i)));
+    room=[...cnt].sort((a,b)=>b[1]-a[1]||((R.get(b[0]).grp===grp)-(R.get(a[0]).grp===grp)))[0][0];
+  }
+  /* 同一間裡，同類物品排在一起（桌子找完找椅子） */
+  return c.filter(i=>i.loc===room).sort((a,b)=>hintOf(a).k-hintOf(b).k||a.no-b.no)[0];
+}
+function target(){
+  let i=BYNO.get(hunt.cur);
+  if(!i||left(i)<=0||(hideTr&&i.tr)||hunt.skip.includes(i.no)||passed.has(i.no)){i=pickNext();hunt.cur=i?i.no:0;if(i)hunt.room=i.loc;hsave()}
+  return i;
+}
+function huntHTML(){
+  const i=target(),R=rooms(),f=visFound(),TOTAL=visTotal();
+  const skip=hunt.skip.map(n=>BYNO.get(n)).filter(x=>x&&left(x)>0);
+  const rl=[...R.values()].filter(r=>r.t>r.f).sort((a,b)=>(b.t-b.f)-(a.t-a.f));
+  let card;
+  if(!i){
+    card=skip.length?`<article class="hcard"><div class="hic">🗺️</div><div class="hname">其他都找過了</div><p>還有 ${skip.length} 項放在「稍後再找」。</p><div class="hbtns"><button class="act" data-hunskipall="1">把稍後再找的放回來</button></div></article>`
+      :`<article class="hcard done"><div class="hic">🏆</div><div class="hname">全部找到了！</div><p>${TOTAL} 件都點收完成，可以到「匯出／備份」下載結果。</p></article>`;
+  }else{
+    const r=R.get(i.loc),h=hintOf(i),rem=i.nums.filter(n=>!found.has(key(i.no,n))),act=notes.get(i.no)?.actual;
+    card=`<div class="hroom"><div><span class="hlab">現在這間</span><b>${esc(i.loc)}</b>${i.grp!==i.loc?`<span class="meta">（${esc(i.grp)}）</span>`:''}</div>
+    <div class="meta">這間已找到 ${r.f}/${r.t} 件・還剩 <b style="font-size:inherit;color:var(--stamp)">${r.t-r.f}</b></div><div class="bar"><i style="width:${r.f/r.t*100}%"></i></div></div>
+    <article class="hcard"><div class="hic" aria-hidden="true">${h.ic}</div><div class="hname">${esc(i.name)}</div>
+    <div class="hcode">${esc(i.code)}　#${esc(rem.length>8?rem.slice(0,8).join('、')+'…':rem.join('、'))}</div>
+    <div class="hloc">📍 ${esc(i.loc)}${act?`<br><span>實際位置：${esc(act)}</span>`:''}</div>
+    <div class="hhint"><b>去哪找</b>${esc(h.t)}</div>
+    ${i.mark?`<div class="pen"><small>主任註記</small>${esc(i.mark)}</div>`:''}
+    <div class="meta">清冊 P.${i.page}・第${i.no}項・這項 ${cntItem(i)}/${i.qty} ${esc(i.unit)}</div>
+    ${rem.length>1?`<div class="units">${rem.slice(0,40).map(n=>`<button class="u" data-hu="${i.no}_${n}">${n}</button>`).join('')}</div>`:''}
+    <div class="hbtns"><button class="act ok" data-hu="${i.no}_${rem[0]}">✓ 找到了${rem.length>1?'（勾 #'+rem[0]+'）':''}</button><button class="act alt" data-hnext="1">下一個 →</button><button class="act ghost" data-hskip="${i.no}">略過／找不到</button></div>
+    <p class="hint">對準標籤掃描會自動打勾；這項找齊後自動換下一個。</p></article>`;
+  }
+  return `<div class="hall"><div><span class="hlab">總進度</span>${f} / ${TOTAL} 件（${Math.floor(f/TOTAL*100)}%）・還有 ${rl.length} 間沒找完</div><div class="bar"><i style="width:${f/TOTAL*100}%"></i></div></div>`+trChip()+card
+   +`<details class="hmore" data-k="rooms"><summary>各房間還剩幾件（點一下換房間）</summary><div class="chips">${rl.map(r=>`<button class="chip" aria-pressed="${!!i&&r.loc===i.loc}" data-hroom="${esc(r.loc)}">${esc(r.loc)}　${r.t-r.f}</button>`).join('')}</div></details>`
+   +(skip.length?`<details class="hmore" data-k="skip"><summary>稍後再找（${skip.length}）</summary>${skip.map(x=>`<div class="hsk"><span>${esc(x.name)}・${esc(x.loc)}</span><button class="mini" data-hunskip="${x.no}">再找</button></div>`).join('')}<p><button class="mini" data-hunskipall="1">全部放回</button></p></details>`:'');
+}
+function renderHunt(){
+  const H=$('#hunt');if(!H)return;
+  if(view.h!=='hunt'){H.innerHTML='';return}
+  const open=new Set([...H.querySelectorAll('details[open]')].map(d=>d.dataset.k));
+  H.innerHTML=huntHTML();
+  open.forEach(k=>{const d=H.querySelector(`details[data-k="${k}"]`);if(d)d.open=true});
+}
+/* ---------- 音效與震動：輕柔、短，可靜音 ---------- */
+let muted=localStorage.getItem('tc-mute')==='1';
+function muteUI(){const b=$('#bMute');b.textContent=muted?'🔕 音效關':'🔔 音效開';b.setAttribute('aria-pressed',String(muted))}
+$('#bMute').onclick=()=>{muted=!muted;try{localStorage.setItem('tc-mute',muted?'1':'0')}catch(e){}muteUI();if(!muted)chime()};
+muteUI();
+function actx(){const a=actx.c||(actx.c=new (window.AudioContext||window.webkitAudioContext)());if(a.state==='suspended')a.resume();return a}
+function tone(f,t0,d,v){const a=actx(),o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g).connect(a.destination);o.start(t0);o.stop(t0+d+.03)}
+function chime(){if(muted)return;try{const t=actx().currentTime;tone(1046.5,t,.32,.06);tone(1568,t+.08,.42,.045)}catch(e){}}
+function fanfare(){if(muted)return;try{const t=actx().currentTime;[523.25,659.25,783.99,1046.5].forEach((f,k)=>tone(f,t+k*.1,.55,.05))}catch(e){}}
+function buzz(p){if(muted)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+function reward(){chime();buzz(25)}
+/* 一間房間剛好全部找齊時的小慶祝 */
+function roomCheck(i){
+  if(!i||IT.some(x=>x.loc===i.loc&&left(x)>0))return;
+  fanfare();buzz([20,60,20]);
+  const d=document.createElement('div');d.className='party';d.setAttribute('role','status');
+  d.innerHTML=`<div class="pbox">🎉<b>${esc(i.loc)}</b>這間全部找齊了！</div>`+Array.from({length:22},(_,k)=>`<i style="--x:${(Math.random()*100).toFixed(1)}%;--d:${(Math.random()*.5).toFixed(2)}s;--h:${k*17}"></i>`).join('');
+  document.body.appendChild(d);setTimeout(()=>d.remove(),2600);
+}
+const sheet=$('#sheet');$('#sx').onclick=()=>sheet.classList.remove('open');$('#sbody').onclick=onClick;
+
+/* ---------- 比對 ---------- */
+function match(raw){
+  const S=norm(raw);if(!S)return [];const out=[];
+  for(const i of IT){const at=S.indexOf(i.cn);if(at<0)continue;const rest=S.slice(at+i.cn.length);if(!/^\d+$/.test(rest))continue;const n=parseInt(rest,10);if(i.nums.includes(n))out.push({i,n,exact:at===0})}
+  const ex=out.filter(o=>o.exact);if(ex.length)return ex;
+  const L=Math.max(0,...out.map(o=>o.i.cn.length));return out.filter(o=>o.i.cn.length===L);
+}
+function beep(){try{const a=beep.ctx||(beep.ctx=new (window.AudioContext||window.webkitAudioContext)());const o=a.createOscillator(),g=a.createGain();o.frequency.value=1200;g.gain.value=.15;o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.12)}catch(e){}}
+function showResult(raw,how){
+  const m=match(raw);let h,okMsg='',okKind='ok';
+  if(m.length===1){
+    const {i,n}=m[0];const fresh=mark(i.no,n,how,raw);
+    if(fresh){reward();roomCheck(i)}
+    okMsg=fresh?`✓ 已點收：${i.name} #${n}`:`已點收過：${i.name} #${n}`;okKind=fresh?'ok':'info';
+    hunt.room=i.loc;hsave();
+    h=`<div class="res${fresh?' okk':''}"><div class="st ${fresh?'ok':'warn'}">${fresh?'✓ 已點收':'此件先前已點收'}</div><div><b style="font-size:22px">${esc(i.name)}</b>　#${n}　<span class="ref">P.${i.page}・第${i.no}項</span></div><div class="loc">清冊地點：<b>${esc(i.loc)}</b>　本項 ${cntItem(i)}/${i.qty}</div>${i.mark?`<div class="pen"><small>主任註記</small>${esc(i.mark)}</div>`:''}<div class="row"><button class="mini" data-note="${i.no}">地點不同／備註</button>${fresh?`<button class="mini" data-sundo="${i.no}_${n}">復原</button>`:''}<button class="mini" data-sgo="${i.no}">看這一項</button></div><div class="raw">讀到：${esc(raw)}</div></div>`;
+  }else if(m.length>1){
+    h=`<div class="res"><div class="st warn">對到 ${m.length} 筆，請選一筆</div><div class="raw">讀到：${esc(raw)}</div>${m.map(({i,n})=>`<button class="mini" data-pick="${i.no}_${n}">P.${i.page} 第${i.no}項 ${esc(i.name)} #${n}</button>`).join(' ')}</div>`;
+  }else{
+    /* 不在清冊：不加卡片。財產編號格式 → 相機框上琥珀色提示（同一串 10 秒內只提示一次）；其他條碼（如純數字的書籍或商品條碼）安靜略過。都記進「匯出／備份」的紀錄 */
+    const prop=isPropCode(raw),typed=how==='輸入';
+    logUnknown(raw,how,prop);if(stream)$('#cmsg').textContent='對準標籤…';else if(/辨識/.test($('#cmsg').textContent))$('#cmsg').textContent='';
+    if(prop||typed){const now=Date.now(),k=norm(raw);if(typed||now-(unkSeen.get(k)||0)>=10000){unkSeen.set(k,now);toast('不在清冊：'+raw.trim(),'warn')}}
+    return;
+  }
+  const L=$('#last');L.insertAdjacentHTML('afterbegin',h);while(L.children.length>8)L.lastElementChild.remove();
+  $('#cmsg').textContent=m.length===1?`✓ ${m[0].i.name} #${m[0].n}`:'讀到：'+raw;
+  if(m.length===1)toast(okMsg,okKind);else toast(`對到 ${m.length} 筆，請在下方選一筆`,'info');
+  header();renderHunt();
+}
+/* 相機框上的提示（約 3 秒自動消失，不用捲動） */
+function toast(msg,kind){const el=$('#toast');el.className='toast '+(kind||'ok');el.textContent=msg;el.hidden=false;void el.offsetWidth;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>{el.classList.remove('show');toast.t=setTimeout(()=>el.hidden=true,250)},3000)}
+/* 財產編號格式：[1-2 位數-]7~8 位分類編號-2 位(+英文)-分號 */
+const isPropCode=s=>/^(\d{1,2}-)?\d{7,8}-\d{2}[A-Z]?-\d{1,7}$/i.test(String(s).trim().replace(/\s+/g,''));
+const unkSeen=new Map(),UNK_LS='tc-unknown';
+function unkList(){try{return JSON.parse(localStorage.getItem(UNK_LS)||'[]')}catch(e){return []}}
+function logUnknown(raw,how,prop){const a=unkList(),k=String(raw).trim(),now=Date.now();let e=a.find(x=>x.c===k);if(e){e.n++;e.t=now;e.how=how}else{e={c:k,n:1,f:now,t:now,how,p:prop?1:0};a.unshift(e)}a.sort((x,y)=>y.t-x.t);try{localStorage.setItem(UNK_LS,JSON.stringify(a.slice(0,300)))}catch(x){}}
+$('#kb').onsubmit=e=>{e.preventDefault();const v=$('#kin').value.trim();if(v){showResult(v,'輸入');$('#kin').value=''}};
+
+/* ---------- 條碼解碼 ---------- */
+let bd=null;/* BarcodeDetector：只認 Code 128 與 QR */
+(async()=>{if('BarcodeDetector' in window){try{const f=await BarcodeDetector.getSupportedFormats();const want=['code_128','qr_code'].filter(x=>f.includes(x));if(want.length)bd=new BarcodeDetector({formats:want})}catch(e){}}})();
+function zx(c){/* ZXing：只認 Code 128 與 QR，TRY_HARDER */
+  const Z=window.ZXing;if(!Z)return null;
+  if(!zx.r){const h=new Map();const F=Z.BarcodeFormat;h.set(Z.DecodeHintType.TRY_HARDER,true);h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[F.CODE_128,F.QR_CODE]);zx.r=new Z.MultiFormatReader();zx.r.setHints(h)}
+  zx.qr=false;try{const r=zx.r.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(c))));zx.qr=r.getBarcodeFormat()===Z.BarcodeFormat.QR_CODE;return r.getText()}catch(e){return null}finally{try{zx.r.reset()}catch(e){}}
+}
+/* 學校標籤的 Code 128 起始碼被裁掉，一般解碼器讀不到：從結束碼往回解，再用校驗碼確認 */
+const C128='212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232'.split(' ').map(s=>[...s].map(Number));
+function sym(w,i){/* 6 個寬度 → 最像的符號；同時比寬度和「相鄰邊距」（對模糊、墨水擴散比較耐） */
+  let t=0;for(let k=0;k<6;k++)t+=w[i+k];if(!(t>0))return [-1,9];
+  const n=[];for(let k=0;k<6;k++)n.push(w[i+k]*11/t);const e=[n[0]+n[1],n[1]+n[2],n[2]+n[3],n[3]+n[4]];
+  let be=9,bk=-1;
+  for(let p=0;p<C128.length;p++){const P=C128[p];let a=0,b=0;for(let k=0;k<6;k++){const d=n[k]-P[k];a+=d*d}for(let k=0;k<4;k++){const d=e[k]-P[k]-P[k+1];b+=d*d}const s=Math.min(a,b*.8);if(s<be){be=s;bk=p}}
+  return [bk,be];
+}
+function isStop(w,i){let t=0;for(let k=0;k<7;k++)t+=w[i+k];if(!(t>0))return false;const S=[2,3,3,1,1,1,2];let e=0;for(let k=0;k<7;k++){const d=w[i+k]*13/t-S[k];e+=d*d}return e<1.3}
+function text128(start,vals){
+  let set=start===103?'A':start===104?'B':'C',s='';
+  for(const v of vals){
+    if(set==='C'){if(v<100)s+=String(v).padStart(2,'0');else if(v===100)set='B';else if(v===101)set='A';continue}
+    if(v===99){set='C';continue}if(set==='A'&&v===100){set='B';continue}if(set==='B'&&v===101){set='A';continue}
+    if(v>=96)continue;
+    if(v<64)s+=String.fromCharCode(32+v);else s+=set==='B'?String.fromCharCode(32+v):'';
+  }
+  return s;
+}
+function dec128(w){/* w: run widths starting with a bar */
+  for(let j=w.length-7;j>=6;j-=2){
+    if(!isStop(w,j))continue;
+    const vals=[];let i=j-6,start=null;
+    while(i>=0){const [k,e]=sym(w,i);if(e>1.0)break;if(k>=103){start=k;break}vals.unshift(k);i-=6}
+    if(vals.length<4)continue;
+    const chk=vals.pop();
+    for(const st of start?[start]:[103,104,105]){
+      let sum=st;vals.forEach((v,n)=>sum+=v*(n+1));
+      if(sum%103===chk){const t=text128(st,vals);if(t.length>=4)return t}
+    }
+  }
+  return null;
+}
+/* 一條掃描線 → 黑白寬度（次像素：用門檻交點內插邊界）。adapt=true 用局部平均當門檻（光線不均時比較穩） */
+function runsOf(px,adapt){
+  const n=px.length;if(n<40)return null;let lo=255,hi=0;for(let i=0;i<n;i++){const v=px[i];if(v<lo)lo=v;if(v>hi)hi=v}
+  if(hi-lo<35)return null;const mid=(lo+hi)/2;let th=null;
+  if(adapt){const r=Math.max(8,Math.round(n/40)),S=new Float64Array(n+1);for(let i=0;i<n;i++)S[i+1]=S[i]+px[i];th=new Float32Array(n);for(let i=0;i<n;i++){const a=Math.max(0,i-r),b=Math.min(n,i+r+1);th[i]=((S[b]-S[a])/(b-a))*.7+mid*.3}}
+  const T=i=>th?th[i]:mid;
+  const edges=[];let prev=px[0]-T(0);const startDark=prev<0;
+  for(let i=1;i<n;i++){const cur=px[i]-T(i);if((cur<0)!==(prev<0))edges.push(i-1+prev/(prev-cur));prev=cur}
+  if(edges.length<20)return null;
+  const w=[];let k0=0;
+  if(startDark)w.push(edges[0]);else k0=0;/* 開頭是亮的：從第一個邊開始算黑條 */
+  for(let k=k0;k<edges.length-1;k++)w.push(edges[k+1]-edges[k]);
+  if(startDark){/* w[0]=開頭黑條，後面接白、黑…已對齊 */}
+  if(w.length%2===0)w.pop();
+  return w;
+}
+/* 取灰階一次，之後沿各種角度、三列平均取樣 */
+function grayOf(c){const W=c.width,H=c.height,d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data,g=new Float32Array(W*H);for(let i=0,p=0;i<g.length;i++,p+=4)g[i]=(d[p]*3+d[p+1]*6+d[p+2])/10;return {g,W,H}}
+function sampleLine(G,horiz,pos,ang){
+  const {g,W,H}=G,tn=Math.tan(ang*Math.PI/180),L=horiz?W:H,out=[];
+  for(let s=0;s<L;s++){
+    const off=pos+(s-L/2)*tn,o=Math.round(off);
+    if(horiz){if(o<1||o>=H-1){if(out.length)break;continue}const b=o*W+s;out.push((g[b-W]+g[b]+g[b+W])/3)}
+    else{if(o<1||o>=W-1){if(out.length)break;continue}const b=s*W+o;out.push((g[b-1]+g[b]+g[b+1])/3)}
+  }
+  return out;
+}
+/* 自寫 Code 128（處理學校標籤被裁掉的起始碼）：密集掃描線、斜線、兩個方向、兩種門檻，最後用校驗碼把關 */
+function scan128(c,o){
+  o=o||{};const T0=performance.now(),BUD=o.budget||1500;/* 時間上限：粗糙牆面等材質不會卡住 */const G=grayOf(c),W=G.W,H=G.H;
+  const angles=o.angles||[0,-4,4,-8,8,-12,12],modes=o.adapt===false?[false]:o.adapt===true?[true]:[false,true];
+  const dirs=o.cols===false?[true]:[true,false],need=o.confirm||1,seen=new Map();/* confirm：要幾條不同的掃描線讀到同一串才算 */
+  for(const ad of modes)for(const horiz of dirs){
+    const span=horiz?H:W,step=Math.max(3,Math.round(span/(o.lines||140)));
+    for(const ang of angles){
+      /* 從中間往外掃，標籤通常在中間 */
+      const ps=[];for(let p=Math.floor(span/2);p>=2;p-=step)ps.push(p);for(let p=Math.floor(span/2)+step;p<span-2;p+=step)ps.push(p);
+      ps.sort((a,b)=>Math.abs(a-span/2)-Math.abs(b-span/2));
+      for(const p of ps){
+        if(performance.now()-T0>BUD)return null;const px=sampleLine(G,horiz,p,ang);if(px.length<60)continue;
+        for(const arr of [px,px.slice().reverse()]){const w=runsOf(arr,ad);if(w&&w.length>20){const t=dec128(w);if(t&&okCode(t)){const n=(seen.get(t)||0)+1;if(n>=need)return t;seen.set(t,n);break}}}
+      }
+    }
+  }
+  return null;
+}
+/* ---------- 共用解碼流程：即時掃描、定格、拍照都走這裡 ---------- */
+function mkc(w,h){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c}
+/* 從來源（影片原生解析度／照片）裁一塊：s 縮放、rot 轉 90°、pad 加白邊當安靜區（讓 ZXing 找得到起始碼） */
+function crop(src,r,s,rot,pad){
+  const w=Math.round(r.w*s),h=Math.round(r.h*s),p=pad?Math.round(Math.max(w,h)*.06):0;
+  const c=rot?mkc(h+2*p,w+2*p):mkc(w+2*p,h+2*p);const x=c.getContext('2d',{willReadFrequently:true});
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+  if(p){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}
+  if(rot){x.translate(c.width,0);x.rotate(Math.PI/2)}
+  x.drawImage(src,r.x,r.y,r.w,r.h,p,p,w,h);return c;
+}
+/* 完整（照片等級）的嘗試順序 */
+function variants(W,H,roi){
+  const full={x:0,y:0,w:W,h:H},M=Math.max(W,H),sc=m=>Math.min(1,m/M);
+  return [['框內原尺寸',roi,Math.min(1,2000/roi.w),0,1],['框內放大2倍',roi,Math.min(2,2800/roi.w),0,1],['全圖1600',full,sc(1600),0,0],['全圖1000',full,sc(1000),0,0],['全圖2400',full,sc(2400),0,0],
+    ['框內旋轉',roi,Math.min(1,2000/roi.h),1,1],['全圖旋轉1600',full,sc(1600),1,0],['全圖旋轉1000',full,sc(1000),1,0]];
+}
+/* 只接受「財產編號格式」或對得到清冊的字串；QR 碼本身有糾錯，讀到就算。其他（對著白牆讀到的亂碼）一律當沒讀到 */
+function okCode(t,qr){t=String(t||'').trim();if(!t)return false;if(qr)return true;return isPropCode(t)||match(t).length>0}
+async function decodeOne(c,eng,o){
+  let t=null;try{t=scan128(c,o)}catch(e){}if(t)return t;
+  if(bd&&eng!=='zx'){try{for(const r of await bd.detect(c))if(okCode(r.rawValue,r.format==='qr_code'))return r.rawValue}catch(e){}}
+  if(eng!=='bd'||!bd){t=zx(c);if(t&&okCode(t,zx.qr))return t}
+  return null;
+}
+async function decodeFull(src,W,H,roi){
+  for(const v of variants(W,H,roi)){const t=await decodeOne(crop(src,v[1],v[2],v[3],v[4]),'all',{confirm:2,budget:700});if(t)return {t,via:v[0]}}
+  return null;
+}
+/* 即時掃描每一格：框內原解析度（自寫解碼＋BarcodeDetector/ZXing 輪流），再輪流加一種額外裁法 */
+const LIVE_ANG=[[0,-4,4],[0,-8,8],[0,-12,12]];
+async function decodeLive(src,W,H,roi,n){
+  /* 每格：框內原解析度，自寫解碼（角度與門檻輪流）＋ BarcodeDetector／ZXing 輪流 */
+  let t=await decodeOne(crop(src,roi,Math.min(1,2000/roi.w),0,1),n%2?'zx':'bd',{angles:LIVE_ANG[n%3],adapt:n%2===1,cols:false,lines:110,budget:140});
+  if(t)return {t,via:'框內'};
+  /* 再輪流加一種：放大 2 倍、旋轉（直拿標籤）、全圖 */
+  const extra=[['框內放大2倍',roi,Math.min(2,2800/roi.w),0,1,{angles:[0,-4,4],cols:false,lines:110,budget:90}],['框內旋轉',roi,Math.min(1,2000/roi.h),1,1,{angles:[0,-6,6],cols:false,lines:110,budget:90}],['全圖1600',{x:0,y:0,w:W,h:H},Math.min(1,1600/Math.max(W,H)),0,0,{angles:[0,-6,6],lines:110,budget:90}]][n%3];
+  try{t=scan128(crop(src,extra[1],extra[2],extra[3],extra[4]),extra[5])}catch(e){}
+  return t?{t,via:extra[0]}:null;
+}
+window.__scanTest={scan128,crop,variants,decodeOne,decodeFull,decodeLive,zx,hasBD:()=>!!bd};
+/* ---------- 即時相機 ---------- */
+const vid=$('#vid');let stream=null,loop=0,lastTxt='',lastAt=0,busy=false,frozen=false,caps={},tickN=0,cand={t:'',at:0};
+/* 對準框在影片原生畫素中的位置（影片是 object-fit:cover，要換算），四周多留一點 */
+function guideROI(){
+  const vw=vid.videoWidth,vh=vid.videoHeight,fe=$('#frame'),el=$('#cam').getBoundingClientRect(),fr=fe.getBoundingClientRect();
+  if(fe.hidden||!el.width||!fr.width)return {x:vw*.05,y:vh*.2,w:vw*.9,h:vh*.6};
+  const s=Math.max(el.width/vw,el.height/vh),ox=(el.width-vw*s)/2,oy=(el.height-vh*s)/2;
+  let x=(fr.left-el.left-ox)/s,y=(fr.top-el.top-oy)/s,w=fr.width/s,h=fr.height/s;
+  x-=w*.03;w*=1.06;y-=h*.08;h*=1.16;/* 和畫面上的框一致，只留一點邊 */
+  x=Math.max(0,x);y=Math.max(0,y);w=Math.min(vw-x,w);h=Math.min(vh-y,h);
+  return {x:Math.round(x),y:Math.round(y),w:Math.round(w),h:Math.round(h)};
+}
+/* ---------- 鏡頭：自動／微距／一般 ----------
+   iPhone 的 Safari 不能直接切微距，但「後置三鏡頭／雙廣角相機」這種虛擬多鏡頭裝置，近拍時會自己換到超廣角（微距）。
+   自動：有這種裝置就用它；微距：用它（沒有就用超廣角），並在支援時把對焦距離設到最近；一般：用單一後置主鏡頭。 */
+const LENS_LS='tc-lens',LENSDEV_LS='tc-lensdev',LENS_NAME={auto:'自動',macro:'微距',normal:'一般'};
+let lensMode='auto',lensDev={},curLens={kind:'',label:'',macro:false};
+try{lensMode=localStorage.getItem(LENS_LS)||'auto';if(!LENS_NAME[lensMode])lensMode='auto';lensDev=JSON.parse(localStorage.getItem(LENSDEV_LS)||'{}')}catch(e){}
+const RX_MULTI=/triple|dual[ -]?wide|三鏡頭|雙廣角/i,RX_TRIPLE=/triple|三鏡頭/i,RX_ULTRA=/ultra[ -]?wide|超廣角/i,RX_TELE=/tele|望遠/i,RX_DUAL=/dual|雙鏡頭|雙廣角/i,RX_BACK=/back|rear|environment|後|背/i,RX_FRONT=/front|user|前|facetime/i;
+function chooseLens(devs,mode){
+  const L=d=>d.label||'',back=devs.filter(d=>!RX_FRONT.test(L(d))&&(RX_BACK.test(L(d))||!L(d)));
+  const multi=back.find(d=>RX_TRIPLE.test(L(d)))||back.find(d=>RX_MULTI.test(L(d)));
+  const ultra=back.find(d=>RX_ULTRA.test(L(d)));
+  const normal=back.find(d=>L(d)&&!RX_MULTI.test(L(d))&&!RX_ULTRA.test(L(d))&&!RX_TELE.test(L(d))&&!RX_DUAL.test(L(d)));
+  if(mode==='macro')return multi?{d:multi,kind:'multi'}:ultra?{d:ultra,kind:'ultra'}:null;
+  if(mode==='normal')return normal?{d:normal,kind:'normal'}:null;
+  return multi?{d:multi,kind:'multi'}:null;/* 自動：沒有多鏡頭裝置就維持瀏覽器預設的後鏡頭 */
+}
+const RES={width:{ideal:2560,max:3840},height:{ideal:1440,max:2160}};
+const gum=v=>navigator.mediaDevices.getUserMedia({audio:false,video:v});
+async function openDefault(){try{return await gum({facingMode:{ideal:'environment'},...RES})}catch(e){if(e.name==='NotAllowedError')throw e;return gum({facingMode:{ideal:'environment'}})}}
+async function openCam(){
+  let s=null;const cached=lensDev[lensMode];
+  if(cached){try{s=await gum({deviceId:{exact:cached},...RES})}catch(e){if(e.name==='NotAllowedError')throw e;delete lensDev[lensMode]}}
+  if(!s)s=await openDefault();
+  /* 有了相機權限才看得到鏡頭名稱 → 挑對的那顆，不同就換 */
+  let devs=[];try{devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}catch(e){}
+  const pick=chooseLens(devs,lensMode),cur=s.getVideoTracks()[0]?.getSettings?.().deviceId;
+  if(pick&&pick.d.deviceId&&pick.d.deviceId!==cur){
+    s.getTracks().forEach(t=>t.stop());
+    try{s=await gum({deviceId:{exact:pick.d.deviceId},...RES})}catch(e){if(e.name==='NotAllowedError')throw e;s=await openDefault()}
+  }
+  const tr=s.getVideoTracks()[0],label=tr?.label||'';
+  const kind=RX_ULTRA.test(label)?'ultra':RX_MULTI.test(label)?'multi':'normal';
+  curLens={kind,label,macro:kind!=='normal'};
+  const id=tr?.getSettings?.().deviceId;if(id&&pick){lensDev[lensMode]=id;try{localStorage.setItem(LENSDEV_LS,JSON.stringify(lensDev))}catch(e){}}
+  return s;
+}
+function shortLens(l){if(!l||/^[\w+/=-]{20,}$/.test(l))return '後鏡頭';return l.replace(/^Back\s+/i,'').replace(/\s*Camera$/i,'').replace(/^後置/,'').replace(/相機$/,'')||l}
+/* 對焦：一律連續對焦；選「微距」且有 focusDistance 時，改成固定在最近距離 */
+async function applyFocus(tr){
+  const fm=caps.focusMode||[];
+  if(lensMode==='macro'&&caps.focusDistance&&caps.focusDistance.min!=null&&fm.includes('manual')){
+    try{await tr.applyConstraints({advanced:[{focusMode:'manual',focusDistance:caps.focusDistance.min}]});return '最近對焦'}catch(e){}
+  }
+  if(fm.includes('continuous')){try{await tr.applyConstraints({advanced:[{focusMode:'continuous'}]});return '連續對焦'}catch(e){}}
+  return '';
+}
+async function tuneTrack(tr){
+  caps=tr.getCapabilities?.()||{};const done=[];
+  const fdone=await applyFocus(tr);if(fdone)done.push(fdone);
+  /* 變焦：多鏡頭／超廣角（能近拍）時用最低倍率，可以拿近；一般鏡頭維持約 1.8 倍 */
+  if(caps.zoom&&caps.zoom.max>(caps.zoom.min||1)){const lo=caps.zoom.min||1,z=curLens.macro?lo:Math.min(caps.zoom.max,Math.max(lo,1.8));try{await tr.applyConstraints({advanced:[{zoom:z}]});done.push(z.toFixed(1)+'×')}catch(e){}}
+  $('#bTorch').hidden=!caps.torch;$('#bTorch').setAttribute('aria-pressed','false');
+  const st=tr.getSettings?.()||{};$('#caminfo').textContent=`📷 ${shortLens(curLens.label)}${curLens.macro?'（可微距）':''}・${LENS_NAME[lensMode]}・${vid.videoWidth||st.width||'?'}×${vid.videoHeight||st.height||'?'}${done.length?'・'+done.join('・'):''}`;lensUI();
+}
+/* ---------- 相機開關（省電）：開頁一律先關；記住你上次的選擇；切走／鎖屏／60 秒沒掃到就暫停 ---------- */
+const CAM_LS='tc-cam',IDLE_MS=60000;let camWant=false,pausedWhy='',lastOk=0;
+try{camWant=localStorage.getItem(CAM_LS)==='on'}catch(e){}
+if(camWant)pausedWhy='上次你開著相機；為了省電，開頁先不開';/* 開頁一律先關 */
+function saveCam(){try{localStorage.setItem(CAM_LS,camWant?'on':'off')}catch(e){}}
+const camView=()=>view.h==='scan'||view.h==='hunt';
+const camShould=()=>camWant&&!pausedWhy&&camView()&&!document.hidden;
+function camMsg(){return pausedWhy?`<div><b>⏸ 相機已暫停</b><br><span class="why">${esc(pausedWhy)}</span><br><span class="tap">👉 點這裡繼續掃描</span></div>`:`<div><b>📷 相機已關閉（省電）</b><br><span class="tap">👉 點這裡或下方按鈕開啟</span><br><span class="why">拍照辨識、手動輸入照常可用</span></div>`}
+function camBtn(){const on=!!stream||camShould(),b=$('#bCam');b.setAttribute('aria-pressed',String(on));b.textContent=on?'📷 相機：開　（點一下關閉）':'📷 相機：關　（點一下開啟）'}
+function camSync(){if(camShould())startCam();else if(stream||loop||$('#camoff').hidden||startCam.busy)stopCam();else camOff(camMsg())}
+function camPause(why){pausedWhy=why;stopCam()}
+function camResume(){camWant=true;pausedWhy='';startCam.denied=false;saveCam();try{actx()}catch(e){}camSync()}
+async function startCam(){  if(stream||startCam.denied||startCam.busy)return;
+  if(!navigator.mediaDevices?.getUserMedia){camOff('這個瀏覽器不能開即時相機，請用下方「拍照辨識」');return}
+  startCam.busy=true;
+  try{
+    stream=await openCam();
+    vid.srcObject=stream;await vid.play().catch(()=>{});
+    $('#cam').classList.remove('isoff');$('#camoff').hidden=true;$('#frame').hidden=false;$('#bFreeze').hidden=false;lastOk=Date.now();camBtn();$('#cmsg').textContent='對準標籤…';
+    await tuneTrack(stream.getVideoTracks()[0]);
+    cand={t:'',at:0};loop=setInterval(tick,200);
+  }catch(e){
+    stream=null;camWant=false;saveCam();if(e.name==='NotAllowedError')startCam.denied=true;
+    camOff(e.name==='NotAllowedError'?'相機權限被拒絕。請到瀏覽器設定允許相機，或用下方「拍照辨識」。':'無法開啟相機（'+e.name+'），請用「拍照辨識」');
+  }finally{startCam.busy=false}
+  if(stream&&!camShould())stopCam();
+}
+function camOff(t){$('#cam').classList.add('isoff');$('#camoff').hidden=false;$('#camoff').innerHTML=t;$('#frame').hidden=true;$('#bFreeze').hidden=true;$('#caminfo').textContent='';camBtn()}
+function stopCam(t){clearInterval(loop);loop=0;if(stream){stream.getTracks().forEach(x=>x.stop());stream=null}vid.srcObject=null;$('#bTorch').hidden=true;$('#frozen').hidden=true;frozen=false;camOff(t||camMsg())}
+/* 連續兩次讀到同一串才算數，避免誤讀 */
+function accept(t,how){const now=Date.now();lastOk=now;if(t!==lastTxt||now-lastAt>4000){lastTxt=t;lastAt=now;showResult(t,how)}else lastAt=now}
+async function tick(){
+  if(stream&&Date.now()-lastOk>IDLE_MS){camPause('60 秒沒有掃到東西，自動暫停省電');return}
+  if(busy||frozen||!stream||vid.readyState<2||document.hidden)return;busy=true;
+  try{
+    const W=vid.videoWidth,H=vid.videoHeight;if(!W)return;
+    const r=await decodeLive(vid,W,H,guideROI(),tickN++);
+    if(r){const now=Date.now();
+      if(r.t===cand.t&&now-cand.at<2500){cand={t:'',at:0};accept(r.t,'相機掃描')}
+      else{cand={t:r.t,at:now};if(r.t!==lastTxt||now-lastAt>4000)$('#cmsg').textContent='讀到 '+r.t+'，保持不動確認中…'}}
+    else if(Date.now()-cand.at>2500&&Date.now()-lastAt>2500)$('#cmsg').textContent='對準標籤…';
+  }finally{busy=false}
+}
+/* 定格辨識：用目前這一格的原生解析度，跑和拍照一樣的完整流程 */
+async function freezeDecode(){
+  if(!stream||frozen||vid.readyState<2)return;frozen=true;
+  const W=vid.videoWidth,H=vid.videoHeight,roi=guideROI(),fz=$('#frozen');
+  fz.width=W;fz.height=H;fz.getContext('2d').drawImage(vid,0,0,W,H);fz.hidden=false;
+  $('#cmsg').textContent='定格辨識中…';await new Promise(r=>setTimeout(r,30));
+  let r=null;try{r=await decodeFull(fz,W,H,roi)}catch(e){}
+  if(r){showResult(r.t,'定格');lastTxt=r.t;lastAt=lastOk=Date.now()}else{$('#cmsg').textContent='這一格讀不到：靠近一點、讓條碼清楚，或點畫面對焦再試'}
+  setTimeout(()=>{fz.hidden=true;frozen=false},r?900:1600);
+}
+/* 點按畫面對焦（手機支援時），之後回到連續對焦 */
+async function tapFocus(e){
+  if(!stream||e.target.closest('button'))return;
+  const el=$('#cam').getBoundingClientRect(),vw=vid.videoWidth,vh=vid.videoHeight,s=Math.max(el.width/vw,el.height/vh);
+  const px=e.clientX-el.left,py=e.clientY-el.top,x=((px-(el.width-vw*s)/2)/s)/vw,y=((py-(el.height-vh*s)/2)/s)/vh;
+  const f=$('#focus');f.hidden=true;f.style.left=px+'px';f.style.top=py+'px';void f.offsetWidth;f.hidden=false;
+  const tr=stream.getVideoTracks()[0];const fm=caps.focusMode||[];
+  try{
+    if(fm.includes('single-shot'))await tr.applyConstraints({advanced:[{focusMode:'single-shot',pointsOfInterest:[{x:Math.min(1,Math.max(0,x)),y:Math.min(1,Math.max(0,y))}]}]});
+    else if(fm.includes('continuous'))await tr.applyConstraints({advanced:[{pointsOfInterest:[{x:Math.min(1,Math.max(0,x)),y:Math.min(1,Math.max(0,y))}],focusMode:'continuous'}]});
+    else $('#cmsg').textContent='這個瀏覽器不能點按對焦：請前後移動手機，或按「定格辨識」';
+  }catch(err){}
+  setTimeout(()=>{if(stream&&stream.getVideoTracks()[0]===tr)applyFocus(tr)},1500);
+}
+$('#cam').addEventListener('click',tapFocus);
+/* 切到別的 App、分頁或鎖螢幕：關相機，回來時不自動開，等你點一下 */
+const hideOff=()=>{if(stream||startCam.busy)camPause('畫面切走或螢幕鎖定，自動暫停省電')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hideOff()});
+window.addEventListener('pagehide',hideOff);document.addEventListener('freeze',hideOff);
+$('#bCam').onclick=()=>{if(camShould()){camWant=false;pausedWhy='';saveCam();camSync()}else camResume()};
+$('#camoff').onclick=e=>{e.stopPropagation();camResume()};$('#camoff').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();camResume()}};
+/* 鏡頭選擇：換了就重開相機 */
+function lensUI(){document.querySelectorAll('#lens button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lens===lensMode)))}
+$('#lens').onclick=async e=>{const b=e.target.closest('button[data-lens]');if(!b||b.dataset.lens===lensMode)return;
+  lensMode=b.dataset.lens;try{localStorage.setItem(LENS_LS,lensMode)}catch(x){}lensUI();
+  if(stream){clearInterval(loop);loop=0;stream.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null;$('#cmsg').textContent='切換鏡頭中…';await startCam()}};
+lensUI();
+$('#bFreeze').onclick=freezeDecode;$('#bTorch').onclick=async()=>{const tr=stream?.getVideoTracks()[0];if(!tr)return;const on=$('#bTorch').getAttribute('aria-pressed')!=='true';try{await tr.applyConstraints({advanced:[{torch:on}]});$('#bTorch').setAttribute('aria-pressed',String(on))}catch(e){}};
+/* ---------- 拍照備援：同一套完整流程 ---------- */
+$('#bPhoto').onclick=()=>$('#fPhoto').click();
+$('#fPhoto').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  $('#cmsg').textContent='辨識照片中…';
+  const im=new Image();im.src=URL.createObjectURL(f);try{await im.decode()}catch(x){alertBox('無法開啟照片');return}
+  const W=im.naturalWidth,H=im.naturalHeight;
+  const r=await decodeFull(im,W,H,{x:Math.round(W*.05),y:Math.round(H*.2),w:Math.round(W*.9),h:Math.round(H*.6)});
+  if(r)showResult(r.t,'拍照');else{alertBox('照片裡讀不到條碼：請靠近、對準條碼、避免反光再拍，或手動輸入編號');$('#cmsg').textContent='讀不到，再試一次'}
+};
+/* ---------- 備註 ---------- */
+function openNote(no){
+  const i=BYNO.get(no),o=notes.get(no)||{};
+  $('#sbody').innerHTML=`<div class="st" style="font-size:22px;font-weight:700">P.${i.page} 第${i.no}項　${esc(i.name)}</div><div class="loc">清冊地點：<b>${esc(i.loc)}</b></div>
+  <label class="hint" for="na">實際找到的位置（和清冊不同時填）</label><input class="search" id="na" value="${esc(o.actual||'')}">
+  <label class="hint" for="nn">我的備註</label><input class="search" id="nn" value="${esc(o.note||'')}" placeholder="例如：標籤脫落、已損壞">
+  <div class="row"><button class="act" id="ns">儲存</button></div>`;
+  sheet.classList.add('open');
+  $('#ns').onclick=()=>{setNote(no,{actual:$('#na').value.trim(),note:$('#nn').value.trim()});sheet.classList.remove('open');render()};
+}
+/* ---------- 匯出 ---------- */
+function rows(kind){
+  const head=['頁次','項次','分類編號','分號起','分號止','財產名稱','廠牌','型式','數量','單位','總價','存置地點','主任註記','清冊備註','已找到數','未找到分號','已找到分號','實際位置','我的備註'];
+  return [head,...IT.filter(i=>kind==='all'||cntItem(i)<i.qty).map(i=>{const nt=notes.get(i.no)||{};const fd=i.nums.filter(n=>found.has(key(i.no,n)));return [i.page,i.no,i.code,i.s,i.e,i.name,i.brand,i.model,i.qty,i.unit,i.total,i.loc,i.mark,i.remark,fd.length,i.nums.filter(n=>!fd.includes(n)).join(' '),fd.join(' '),nt.actual||'',nt.note||'']})];
+}
+function dlFile(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);const m=$('#exmsg');if(m)m.textContent='已下載 '+name}
+function dlCSV(kind){dlFile((kind==='all'?'點收結果':'未找到清單')+'.csv','﻿'+rows(kind).map(r=>r.map(v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n'),'text/csv;charset=utf-8')}
+async function copyList(kind){
+  const L=kind==='todo'?IT.filter(i=>cntItem(i)<i.qty).map(i=>`P.${i.page} 第${i.no}項 ${i.name} ${i.code} #${i.nums.filter(n=>!found.has(key(i.no,n))).join(',')}（${i.loc}）${i.mark?' 主任註記:'+i.mark:''}`)
+   :IT.filter(i=>cntItem(i)>0).map(i=>`P.${i.page} 第${i.no}項 ${i.name} ${i.code} #${i.nums.filter(n=>found.has(key(i.no,n))).join(',')}（${i.loc}）`);
+  try{await navigator.clipboard.writeText(L.join('\n'));$('#exmsg').textContent='已複製 '+L.length+' 行'}catch(e){$('#exmsg').textContent='無法複製'}
+}
+async function importBk(e){
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const o=JSON.parse(await f.text());if(!Array.isArray(o.r))throw 0;let add=0;for(const [k,v] of o.r){const l=recs.get(k);if(!l||v.t>l.t){recs.set(k,v);queue.set(k,v);add++}}rebuild();save();render();flush();$('#exmsg').textContent='已匯入 '+add+' 筆，並上傳到雲端'}catch(x){$('#exmsg').textContent='這不是點收備份檔'}
+}
+view.h=location.hash.slice(1)||'scan';
+render();syncUI();
+poll();setInterval(poll,5000);
+addEventListener('online',poll);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js" onerror="var s=document.createElement('script');s.src='https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';document.body.appendChild(s)"></script>
+</body>
+</html>
