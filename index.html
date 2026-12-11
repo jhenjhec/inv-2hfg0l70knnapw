@@ -182,6 +182,14 @@ body.huntmode .cam{max-height:44vh}
 .party i{position:absolute;top:-16px;left:var(--x);width:10px;height:16px;border-radius:3px;background:hsl(calc(var(--h)*1deg) 85% 55%);animation:fall 2.2s var(--d) ease-in forwards}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 @keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.3}}
+/* 關鍵字搜尋點收 */
+.qs{margin:14px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
+.qs label{display:block;font-weight:700;color:var(--ink)}
+.qs label small{display:block;font-weight:400;color:var(--mut);font-size:.85em}
+#sqx{flex:none;white-space:nowrap}
+.qbtn{width:100%;min-height:64px;font-size:24px}
+.qdone{font-size:22px;font-weight:800;color:var(--ok);background:var(--okbg);border-radius:10px;padding:12px 14px;text-align:center}
+.cam .toast.pin{position:fixed;top:86px;z-index:40}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -225,6 +233,11 @@ body.huntmode .cam{max-height:44vh}
     <input type="file" id="fPhoto" accept="image/*" capture="environment" hidden>
   </div>
   <form class="kb" id="kb"><input id="kin" placeholder="手動輸入財產編號" autocomplete="off" enterkeyhint="go"><button>點收</button></form>
+  <div class="qs">
+    <label for="sq">🔍 關鍵字搜尋點收<small>品名、型式、財產編號、地點；空格分開＝同時符合</small></label>
+    <div class="kb"><input id="sq" type="search" placeholder="例：電腦 302" autocomplete="off" enterkeyhint="search"><button type="button" id="sqx">清除</button></div>
+    <div id="sres"></div>
+  </div>
   <div id="last"></div>
 </section>
 <main class="wrap" id="main"></main>
@@ -306,7 +319,7 @@ function rebuild(){found=new Map();notes=new Map();for(const r of recs.values())
 function save(){try{localStorage.setItem(LS,JSON.stringify({r:[...recs],q:[...queue],d:dev}))}catch(e){}}
 function alertBox(t){$('#last').insertAdjacentHTML('afterbegin',`<div class="res"><div class="st warn">${esc(t)}</div></div>`)}
 function cntItem(i){let c=0;for(const n of i.nums)if(found.has(key(i.no,n)))c++;return c}
-function upsert(r){r.t=Date.now();r.device=dev;recs.set(r.key,r);queue.set(r.key,r);rebuild();save();syncUI();flush()}
+function upsert(r){r.t=Date.now();r.device=dev;recs.set(r.key,r);queue.set(r.key,r);rebuild();save();syncUI();flush();qsRender()}
 function mark(no,n,how,raw){const k=key(no,n);if(found.has(k))return false;upsert({key:k,type:'unit',no,n,ticked:true,how,raw:raw||''});return true}
 function unmark(no,n){const k=key(no,n);upsert({...(recs.get(k)||{key:k,type:'unit',no,n}),ticked:false})}
 function setNote(no,o){upsert({key:'n'+no,type:'note',no,ticked:false,actual:o.actual,note:o.note})}
@@ -396,7 +409,7 @@ function render(){  header();
   const fi=$('#fImp');if(fi)fi.onchange=importBk;
   const uc=$('#ucopy');if(uc)uc.onclick=async()=>{const s=unkList().map(e=>[e.c,e.p?'財產編號':'其他條碼',e.n,new Date(e.t).toLocaleString('zh-TW'),e.how].join('\t')).join('\n');try{await navigator.clipboard.writeText(s);$('#exmsg').textContent='已複製 '+unkList().length+' 筆'}catch(x){$('#exmsg').textContent='無法複製'}};
   const ux=$('#uclear');if(ux)ux.onclick=()=>{localStorage.removeItem(UNK_LS);render()};
-  camSync();
+  qsRender();camSync();
 }
 function go(h){view.h=h;view.f='';if(location.hash!=='#'+h)history.replaceState(null,'','#'+h);render();scrollTo(0,0)}
 addEventListener('hashchange',()=>{const h=location.hash.slice(1)||'scan';if(h!==view.h){view.h=h;render()}});
@@ -425,8 +438,9 @@ function onClick(e){
   else if(d.sgo){const i=BYNO.get(+d.sgo);sheet.classList.remove('open');go('p-'+IT.indexOf(IT.find(x=>x.grp===i.grp)));setTimeout(()=>{const el=$('#it'+i.no);if(el){el.scrollIntoView({block:'center'});el.classList.add('flash')}},60)}
   else if(d.pick){const [no,n]=d.pick.split('_').map(Number);showResult(BYNO.get(no).code+'-'+n,'掃描')}
   else if(d.sq){view.q=d.sq;go('all')}
+  else if(d.qok){const [no,n]=d.qok.split('_').map(Number);const i=BYNO.get(no);if(i&&!found.has(key(no,n))){showResult(i.code+'-'+n,'搜尋點收');pinToast()}qsRender()}
 }
-$('#main').onclick=onClick;$('#last').onclick=onClick;$('#hunt').onclick=onClick;
+$('#main').onclick=onClick;$('#last').onclick=onClick;$('#hunt').onclick=onClick;$('#sres').onclick=onClick;
 
 /* ---------- 尋寶模式：一次給一個目標，同一間先找完，再換剩最多的房間 ---------- */
 const HS='tc-hunt';let hunt={room:'',cur:0,skip:[]};
@@ -549,6 +563,25 @@ const unkSeen=new Map(),UNK_LS='tc-unknown';
 function unkList(){try{return JSON.parse(localStorage.getItem(UNK_LS)||'[]')}catch(e){return []}}
 function logUnknown(raw,how,prop){const a=unkList(),k=String(raw).trim(),now=Date.now();let e=a.find(x=>x.c===k);if(e){e.n++;e.t=now;e.how=how}else{e={c:k,n:1,f:now,t:now,how,p:prop?1:0};a.unshift(e)}a.sort((x,y)=>y.t-x.t);try{localStorage.setItem(UNK_LS,JSON.stringify(a.slice(0,300)))}catch(x){}}
 $('#kb').onsubmit=e=>{e.preventDefault();const v=$('#kin').value.trim();if(v){showResult(v,'輸入');$('#kin').value=''}};
+/* ---------- 關鍵字搜尋點收：每一件（分號）一列，「確認點收」走和掃描相同的 showResult ---------- */
+const QMAX=30;
+const UNITS=IT.flatMap(i=>i.nums.map(n=>{const pn=i.code+'-'+n;return {i,n,pn,hay:[i.name,i.model,pn,norm(pn),i.loc].map(v=>String(v??'')).join(' ').toLowerCase()}}));
+const fmtT=t=>new Date(t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+function qsRender(){
+  const R=$('#sres'),q=($('#sq')?.value||'').trim().toLowerCase();if(!R)return;
+  if(!q){R.innerHTML='';return}
+  const ws=q.split(/\s+/),hit=UNITS.filter(u=>ws.every(w=>u.hay.includes(w)));
+  if(!hit.length){R.innerHTML='<p class="empty">沒有符合的項目</p>';return}
+  const dn=hit.filter(u=>found.has(key(u.i.no,u.n))).length;
+  R.innerHTML=`<p class="meta">共 ${hit.length} 筆（已點收 ${dn}、未點收 ${hit.length-dn}）${hit.length>QMAX?`・只顯示前 ${QMAX} 筆，請多加關鍵字縮小範圍`:''}</p>`+hit.slice(0,QMAX).map(({i,n,pn})=>{const r=found.get(key(i.no,n));
+    return `<article class="item${r?' done':''}"><div class="top"><span class="ref">P.${i.page}・第${i.no}項</span><span class="name">${esc(i.name)}</span><span class="cnt">#${n}</span></div>
+    <div class="det"><b>${esc(pn)}</b>${i.model?'・'+esc(i.model):''}</div>
+    <div class="loc">存置地點：<b>${esc(i.loc)}</b></div>
+    ${r?`<div class="qdone">✓ 已點收${r.t?'　'+esc(fmtT(r.t)):''}</div>`:`<button class="act ok qbtn" data-qok="${i.no}_${n}">確認點收</button>`}</article>`}).join('');
+}
+/* 相機框上的提示被捲出畫面時，改固定在畫面上方 */
+function pinToast(){const c=$('#cam').getBoundingClientRect(),nb=$('#tabs').getBoundingClientRect().bottom;if(c.top+8<nb||c.top>innerHeight-60)$('#toast').classList.add('pin')}
+$('#sq').oninput=qsRender;$('#sqx').onclick=()=>{$('#sq').value='';qsRender();$('#sq').focus()};
 
 /* ---------- 條碼解碼 ---------- */
 let bd=null;/* BarcodeDetector：只認 Code 128 與 QR */
