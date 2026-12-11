@@ -190,28 +190,29 @@ body.huntmode .cam{max-height:44vh}
 .qbtn{width:100%;min-height:64px;font-size:24px}
 .qdone{font-size:22px;font-weight:800;color:var(--ok);background:var(--okbg);border-radius:10px;padding:12px 14px;text-align:center}
 .cam .toast.pin{position:fixed;top:86px;z-index:40}
-/* 每個分頁都能掃描：掃描、匯出以外的分頁，把同一組相機＋手動輸入收成畫面底部的掃描列（不另做一套） */
-body.dock #scanv{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0 auto;max-width:1100px;max-height:82vh;max-height:82svh;overflow:auto;background:var(--bg);border-top:3px solid var(--stamp);box-shadow:0 -6px 20px rgb(0 0 0/.2);padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* 掃描、匯出以外的分頁：底部只留一行手動輸入列（相機只在「掃描」分頁）；仍是同一個 #kb → showResult，不另做一套 */
+body.dock #scanv{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0 auto;max-width:1100px;max-height:60vh;max-height:60svh;overflow:auto;background:var(--bg);border-top:2px solid var(--stamp);box-shadow:0 -4px 12px rgb(0 0 0/.15);padding:4px 8px calc(4px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:4px}
 body.dock #scanv[hidden]{display:none!important}
-body.dock .qs,body.dock #bPhoto,body.dock #bMute,body.dock .camtgl .xtra{display:none}
-body.dock .cam,body.dock .cam.isoff{flex:1 1 100%;width:100%;margin:0;aspect-ratio:auto;max-height:none;border-radius:10px}
-body.dock .cam.isoff{height:0!important;border:0}
-body.dock .cam:not(.isoff){height:24vh!important;height:24svh!important}
-body.dock .cam.isoff~.camctl .lens{display:none}
-body.dock .camctl{margin:0;flex:0 0 auto;gap:6px}
-body.dock .cam:not(.isoff)~.camctl{flex:1 1 100%}
-body.dock .camtgl{flex:0 0 auto;min-height:56px;font-size:20px;padding:0 14px}
-body.dock .camctl .act,body.dock #bTorch{min-height:56px;font-size:19px;padding:0 14px}
-body.dock .lens,body.dock .lens button{min-height:44px}body.dock .lens span,body.dock .lens button{font-size:16px;padding:0 10px}
-body.dock .cam .msg{font-size:17px;padding:4px 10px}
-body.dock #kb{flex:1 1 170px;margin:0;gap:6px}body.dock #kb button{flex:none;white-space:nowrap;padding:0 12px}body.dock .camtgl{padding:0 12px}
-body.dock .cam .toast{position:fixed;top:auto;bottom:calc(var(--dockh,170px) + 10px);z-index:40}
-body.dock #last{flex:1 1 100%}
-body.dock #last:not([data-fresh]),body.dock #last:empty,body.dock #last .res~.res,body.dock #last .pen,body.dock #last .raw,body.dock #last .loc{display:none}
-body.dock #last .res{margin:0;padding:6px 8px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;position:relative}
-body.dock #last .res .st{font-size:19px;padding:2px 10px}body.dock #last .res .ref{display:none}body.dock #last .res>div:nth-child(2){padding-right:50px}body.dock #last .res .row{flex:1 1 100%;gap:6px}
-body.dock #last .row .mini{min-height:46px;font-size:17px;padding:4px 12px}
-.sclose{display:none}body.dock .sclose{display:block;position:absolute;right:6px;top:6px;min-width:44px}
+body.dock .qs,body.dock .camctl{display:none!important}
+body.dock .cam{position:static;width:auto;height:0!important;max-height:none;margin:0;border:0;aspect-ratio:auto;overflow:visible;background:none}
+body.dock .cam>:not(.toast){display:none!important}
+body.dock .cam .toast,body.dock .cam .toast.pin{position:fixed;top:auto;bottom:calc(var(--dockh,52px) + 8px);z-index:40}
+body.dock #kb{order:2;margin:0;gap:6px}
+body.dock #kb input{font-size:17px;padding:6px 10px;min-height:40px}
+body.dock #kb button{flex:none;white-space:nowrap;min-height:40px;font-size:17px;padding:0 14px}
+body.dock #last{order:1}
+body.dock #last:not([data-fresh]),body.dock #last:empty,body.dock #last .res~.res,body.dock #last .pen,body.dock #last .raw,body.dock #last .loc,body.dock #last .ref,body.dock #last [data-note],body.dock #last [data-sgo]{display:none}
+body.dock #last .res{margin:0;padding:2px 4px 2px 6px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+body.dock #last .res .st{flex:none;white-space:nowrap;font-size:15px;padding:1px 8px;border-radius:8px}
+body.dock #last .res>div:nth-child(2){flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+body.dock #last .res>div:nth-child(2) b{font-size:15px!important}
+body.dock #last .res .row{flex:none;flex-wrap:nowrap;gap:4px;margin:0}
+body.dock #last .mini{min-height:34px;font-size:15px;padding:2px 10px}
+.sclose{display:none}body.dock .sclose{display:inline-block;min-width:34px}
+/* 尋寶：目標卡要整張看得到（圖示放名稱左邊、分號一列左右滑），切到尋寶時捲到目標卡 */
+.hcard{grid-template-columns:auto 1fr;gap:8px 12px}.hcard>*{grid-column:1/-1;min-width:0}.hcard>.hic{grid-column:1;align-self:center}.hcard>.hic+.hname{grid-column:2;align-self:center}
+.hcard .units{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.hcard .units .u{flex:none}
+.hcard{gap:6px 12px;padding:12px 14px}.hcard .hhint{padding:6px 12px}.hcard .hbtns .act{min-height:54px}.hcard p.hint{margin:0;font-size:16px;line-height:1.4}
 .item .qbtn{margin-top:2px}.item .qdone{padding:8px 12px;font-size:20px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -438,10 +439,12 @@ function render(){  lsP=false;const sy=scrollY;header();
   const ux=$('#uclear');if(ux)ux.onclick=()=>{localStorage.removeItem(UNK_LS);render()};
   qsRender();camSync();dockPad();scrollTo(0,sy);
 }
-/* 底部掃描列的高度 → 頁面底部留白，不蓋住清單；提示放在掃描列上方 */
-function dockPad(){const d=document.body.classList.contains('dock')&&!$('#scanv').hidden,h=d?$('#scanv').offsetHeight:0;document.body.style.paddingBottom=d?(h+24)+'px':'';document.body.style.setProperty('--dockh',h+'px')}
+/* 底部輸入列的高度 → 頁面底部留白，不蓋住清單；提示放在掃描列上方 */
+function dockPad(){const d=document.body.classList.contains('dock')&&!$('#scanv').hidden,h=d?$('#scanv').offsetHeight:0;document.body.style.paddingBottom=d?(h+8)+'px':'';document.body.style.setProperty('--dockh',h+'px')}
 if(window.ResizeObserver)new ResizeObserver(dockPad).observe($('#scanv'));
-function go(h){view.h=h;view.f='';delete $('#last').dataset.fresh;if(location.hash!=='#'+h)history.replaceState(null,'','#'+h);render();scrollTo(0,0)}
+function go(h){view.h=h;view.f='';delete $('#last').dataset.fresh;if(location.hash!=='#'+h)history.replaceState(null,'','#'+h);render();scrollTo(0,0);if(h==='hunt')huntScroll()}
+/* 尋寶：目標卡沒整張在畫面內時，捲到「現在這間＋目標卡」（放不下就只對齊目標卡），不被分頁列和底部輸入列蓋住 */
+function huntScroll(){const c=$('#hunt .hcard');if(!c)return;const top=$('#tabs').getBoundingClientRect().height+6,bot=innerHeight-$('#scanv').getBoundingClientRect().height-6,r=c.getBoundingClientRect();if(r.top>=top&&r.bottom<=bot)return;const a=($('#hunt .hroom')||c).getBoundingClientRect().top;scrollTo(0,Math.max(0,scrollY+(r.bottom-a<=bot-top?a:r.top)-top))}
 addEventListener('hashchange',()=>{const h=location.hash.slice(1)||'scan';if(h!==view.h){view.h=h;render()}});
 $('#tabs').onclick=e=>{const b=e.target.closest('.tab');if(b){view.tag='';view.q='';go(b.dataset.h)}};
 function onClick(e){
@@ -452,10 +455,10 @@ function onClick(e){
   else if(d.hidetr){hideTr=!hideTr;localStorage.setItem('tc-hidetr',hideTr?'1':'0');render()}
   else if(d.u){const [no,n]=d.u.split('_').map(Number);if(found.has(key(no,n)))unmark(no,n);else if(mark(no,n,'手動'))roomCheck(BYNO.get(no));render();$('#it'+no)?.scrollIntoView({block:'nearest'})}
   else if(d.hu){const [no,n]=d.hu.split('_').map(Number);const i=BYNO.get(no);if(mark(no,n,'尋寶手動')){reward();roomCheck(i)}hunt.room=i.loc;hsave();render()}
-  else if(d.hnext){passed.add(hunt.cur);hunt.cur=0;hsave();render();$('#hunt').scrollIntoView({block:'start'})}
-  else if(d.hskip){const no=+d.hskip;if(!hunt.skip.includes(no))hunt.skip.push(no);hunt.cur=0;hsave();render();$('#hunt').scrollIntoView({block:'start'})}
-  else if(d.hroom){hunt.room=d.hroom;hunt.cur=0;passed.clear();hsave();render();$('#hunt').scrollIntoView({block:'start'})}
-  else if(d.hunskip){const no=+d.hunskip;hunt.skip=hunt.skip.filter(x=>x!==no);hunt.cur=no;hunt.room=BYNO.get(no).loc;passed.delete(no);hsave();render();$('#hunt').scrollIntoView({block:'start'})}
+  else if(d.hnext){passed.add(hunt.cur);hunt.cur=0;hsave();render();huntScroll()}
+  else if(d.hskip){const no=+d.hskip;if(!hunt.skip.includes(no))hunt.skip.push(no);hunt.cur=0;hsave();render();huntScroll()}
+  else if(d.hroom){hunt.room=d.hroom;hunt.cur=0;passed.clear();hsave();render();huntScroll()}
+  else if(d.hunskip){const no=+d.hunskip;hunt.skip=hunt.skip.filter(x=>x!==no);hunt.cur=no;hunt.room=BYNO.get(no).loc;passed.delete(no);hsave();render();huntScroll()}
   else if(d.hunskipall){hunt.skip=[];hunt.cur=0;passed.clear();hsave();render()}
   else if(d.un){const [no,n]=d.un.split('_').map(Number);unmark(no,n);render()}
   else if(d.all){const i=BYNO.get(+d.all);i.nums.forEach(n=>mark(i.no,n,'手動'));render()}
@@ -611,7 +614,7 @@ function qsRender(){
     ${r?`<div class="qdone">✓ 已點收${r.t?'　'+esc(fmtT(r.t)):''}</div>`:`<button class="act ok qbtn" data-qok="${i.no}_${n}">確認點收</button>`}</article>`}).join('');
 }
 /* 相機框上的提示被捲出畫面時，改固定在畫面上方 */
-function pinToast(){const c=$('#cam').getBoundingClientRect(),nb=$('#tabs').getBoundingClientRect().bottom;if(c.top+8<nb||c.top>innerHeight-60)$('#toast').classList.add('pin')}
+function pinToast(){if(document.body.classList.contains('dock'))return;const c=$('#cam').getBoundingClientRect(),nb=$('#tabs').getBoundingClientRect().bottom;if(c.top+8<nb||c.top>innerHeight-60)$('#toast').classList.add('pin')}
 $('#sq').oninput=qsRender;$('#sqx').onclick=()=>{$('#sq').value='';qsRender();$('#sq').focus()};
 
 /* ---------- 條碼解碼 ---------- */
@@ -814,7 +817,7 @@ const CAM_LS='tc-cam',IDLE_MS=60000;let camWant=false,pausedWhy='',lastOk=0;
 try{camWant=localStorage.getItem(CAM_LS)==='on'}catch(e){}
 if(camWant)pausedWhy='上次你開著相機；為了省電，開頁先不開';/* 開頁一律先關 */
 function saveCam(){try{localStorage.setItem(CAM_LS,camWant?'on':'off')}catch(e){}}
-const camView=()=>view.h!=='export';/* 掃描、尋寶以外的分頁用底部掃描列 */
+const camView=()=>view.h==='scan';/* 相機只在「掃描」分頁；切走就關 */
 const camShould=()=>camWant&&!pausedWhy&&camView()&&!document.hidden;
 function camMsg(){return pausedWhy?`<div><b>⏸ 相機已暫停</b><br><span class="why">${esc(pausedWhy)}</span><br><span class="tap">👉 點這裡繼續掃描</span></div>`:`<div><b>📷 相機已關閉（省電）</b><br><span class="tap">👉 點這裡或下方按鈕開啟</span><br><span class="why">拍照辨識、手動輸入照常可用</span></div>`}
 function camBtn(){const on=!!stream||camShould(),b=$('#bCam');b.setAttribute('aria-pressed',String(on));b.innerHTML=on?'📷 相機：開<span class="xtra">　（點一下關閉）</span>':'📷 相機：關<span class="xtra">　（點一下開啟）</span>'}
